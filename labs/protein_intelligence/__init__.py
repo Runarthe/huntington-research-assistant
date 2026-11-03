@@ -128,6 +128,7 @@ from labs.protein_intelligence.bionemo_recipes_execution import (
     BIONEMO_RECIPES_BASE_AMD64_DIGEST,
     BIONEMO_RECIPES_BASE_REFERENCE,
     BIONEMO_RECIPES_BUNDLE_VERSION,
+    BIONEMO_RECIPES_DERIVED_TAG,
     BIONEMO_RECIPES_MAX_FIXTURE_RESIDUES,
     BIONEMO_RECIPES_RUNTIME_REVIEW_VERSION,
     BioNeMoRecipesExecutionError,
@@ -142,6 +143,12 @@ from labs.protein_intelligence.bionemo_recipes_readiness import (
     BioNeMoRecipesReadinessReport,
     inspect_bionemo_recipes_readiness,
     verify_bionemo_recipes_artifact_directory,
+)
+from labs.protein_intelligence.bionemo_recipes_build import (
+    BIONEMO_RECIPES_BUILD_VERSION,
+    BioNeMoRecipesBuildReport,
+    build_bionemo_recipes_image,
+    verify_bionemo_recipes_build_context,
 )
 
 __all__ = [
@@ -249,6 +256,7 @@ __all__ = [
     "BIONEMO_RECIPES_BASE_AMD64_DIGEST",
     "BIONEMO_RECIPES_BASE_REFERENCE",
     "BIONEMO_RECIPES_BUNDLE_VERSION",
+    "BIONEMO_RECIPES_DERIVED_TAG",
     "BIONEMO_RECIPES_MAX_FIXTURE_RESIDUES",
     "BIONEMO_RECIPES_RUNTIME_REVIEW_VERSION",
     "BioNeMoRecipesExecutionError",
@@ -261,4 +269,8 @@ __all__ = [
     "BioNeMoRecipesReadinessReport",
     "inspect_bionemo_recipes_readiness",
     "verify_bionemo_recipes_artifact_directory",
+    "BIONEMO_RECIPES_BUILD_VERSION",
+    "BioNeMoRecipesBuildReport",
+    "build_bionemo_recipes_image",
+    "verify_bionemo_recipes_build_context",
 ]

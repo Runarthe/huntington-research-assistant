@@ -2350,6 +2350,12 @@ def run_protein_lab(
                     f"--bundle hra-recipes-{selected_target.symbol.lower()}.zip "
                     "--artifact-root EXTRACTED_RUNTIME_DIRECTORY --strict"
                 ),
+                (
+                    "python -m labs.protein_intelligence bionemo-recipes-build "
+                    f"--bundle hra-recipes-{selected_target.symbol.lower()}.zip "
+                    "--artifact-root EXTRACTED_RUNTIME_DIRECTORY --terms-reviewed "
+                    "--confirm-offline-build"
+                ),
                 "python -m labs.protein_intelligence bionemo-preflight",
                 (
                     "python -m labs.protein_intelligence.report_cli "

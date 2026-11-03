@@ -56,6 +56,9 @@ Use this checklist before publishing a tagged release.
 - [ ] Run the Recipes readiness check and confirm it does not call a registry, pull an image, start a container, inspect credentials, or import the model.
 - [ ] Confirm a remote Docker endpoint, tampered bundle, linked artifact, or checksum mismatch is blocked.
 - [ ] Confirm missing terms declaration, exact base image, or artifact directory is reported as review required rather than as a successful build.
+- [ ] Confirm the Recipes build command remains CLI-only and requires both `--terms-reviewed` and `--confirm-offline-build`.
+- [ ] Confirm the build context rejects changed bundle files, unexpected root entries, extra model or wheel files, symlinks, and hash or size mismatches before Docker starts.
+- [ ] Confirm the recorded build command uses `--pull=false --network=none` and validates the derived image ID and provenance labels without running it.
 
 ## Safety and Privacy
 

@@ -97,6 +97,8 @@ The fixture runtime pins `nvcr.io/nvidia/pytorch:26.04-py3` to its Linux/AMD64 d
 
 The next gate is now implemented as a non-networking Recipes readiness report. It validates the deterministic bundle, fixed local Docker endpoint, exact local base-image presence, user-declared terms review, and an optional extracted artifact directory. On 2026-07-20, the public fetch path downloaded and verified all 8 model files (30,114,600 bytes) and 28 wheels (40,936,480 bytes) in a temporary directory, then removed them without importing the model. The exact NVIDIA base remains absent locally.
 
+A CLI-only offline build gate is also implemented but remains unexecuted. It revalidates readiness, matches every extracted script and metadata file to the deterministic ZIP, rejects unexpected context entries, requires a separate `--confirm-offline-build` flag, and invokes Docker with pulls and build networking disabled. A successful build must return an immutable local image ID and exact base, model-revision, and scope labels. Streamlit cannot start this command.
+
 On the current development machine, the preflight detects an RTX 5070 Ti with 16 GB VRAM, compute capability 12.0, and driver 591.86. Docker Desktop 29.1.3 now exposes a running Linux engine and declares the NVIDIA runtime. The exact GPU model is absent from the reviewed NVIDIA support matrix, so compatibility remains unverified even though the documented compute-capability and driver thresholds are met. The selected image is not currently stored locally, so the GPU-container probe has not run.
 
 See [V0_12_BIONEMO_RUNTIME.md](V0_12_BIONEMO_RUNTIME.md) for the execution boundary and next verification step.

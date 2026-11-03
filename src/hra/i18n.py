@@ -557,7 +557,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "bionemo_recipes_readiness_check_status_blocked": "Blocked",
         "bionemo_recipes_readiness_check_status_not_checked": "Not checked",
         "bionemo_recipes_readiness_boundary": (
-            "The app validates its in-memory fixture bundle and local host only. Use the CLI inside the extracted bundle directory to verify downloaded model files and wheels."
+            "The app validates its in-memory fixture bundle and local host only. Use the CLI to verify downloaded artifacts and perform the separately confirmed offline build. Streamlit never starts the build."
         ),
         "bionemo_recipes_readiness_download": "Download readiness report JSON",
         "bionemo_gpu_probe_title": "GPU container probe (advanced)",
@@ -1292,7 +1292,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "bionemo_recipes_readiness_check_status_blocked": "Blokkert",
         "bionemo_recipes_readiness_check_status_not_checked": "Ikke kontrollert",
         "bionemo_recipes_readiness_boundary": (
-            "Appen validerer testbundlen i minnet og den lokale vertsmaskinen. Bruk CLI-en i den utpakkede bundle-mappen for å kontrollere nedlastede modellfiler og wheels."
+            "Appen validerer testbundlen i minnet og den lokale vertsmaskinen. Bruk CLI-en til å kontrollere nedlastede artefakter og utføre det separat bekreftede frakoblede bygget. Streamlit starter aldri bygget."
         ),
         "bionemo_recipes_readiness_download": "Last ned klargjøringsrapport som JSON",
         "bionemo_gpu_probe_title": "Test av GPU-container (avansert)",

@@ -141,6 +141,28 @@ It does not contact a registry, pull an image, inspect a credential, start a con
 
 On 2026-07-20, HRA exercised the public artifact-fetch script in a temporary directory. It downloaded and verified 30,114,600 model bytes and 40,936,480 wheel bytes, then removed the directory without importing the model. The current host passed the numeric GPU, driver, architecture, Docker, and NVIDIA-runtime checks; the RTX 5070 Ti compatibility warning remains. The exact 9.67 GB base image is not local.
 
+## Explicit Offline Build Gate
+
+After readiness reports `ready-to-build`, one additional CLI-only confirmation can start the local build:
+
+```powershell
+python -m labs.protein_intelligence bionemo-recipes-build `
+  --bundle hra-bionemo-recipes-htt.zip `
+  --artifact-root EXTRACTED_RUNTIME_DIRECTORY `
+  --terms-reviewed `
+  --confirm-offline-build
+```
+
+Before invoking Docker, the command:
+
+- reruns the complete readiness report;
+- matches every extracted Dockerfile, script, lock, fixture, and review file byte-for-byte to the validated ZIP;
+- verifies the exact model files and wheels and rejects unexpected files or directories;
+- refuses a remote Docker endpoint or absent pinned base image;
+- requires a separate build confirmation in addition to the terms-review declaration.
+
+The only build command uses `--pull=false`, `--network=none`, and `--no-cache`. Afterward, HRA verifies the immutable derived image ID, Linux/AMD64 platform, pinned base digest, exact model revision, and bounded-fixture scope label. It then records `built-image-id.txt` for the separately gated fixture runner. The command does not pull, inspect credentials, run the derived image, import the model, or claim successful inference. Streamlit only explains the workflow and never starts the build.
+
 See the [official ESM-2 model documentation](https://docs.nvidia.com/bionemo-recipes/latest/main/models/ESM-2/) and [Recipes inference example](https://docs.nvidia.com/bionemo-recipes/latest/main/recipes/recipes/esm2_native_te/) for the upstream contract.
 
 ## Second Increment: Explicit GPU-Container Probe
@@ -205,6 +227,6 @@ The next v0.12 increment should:
 5. Resolve checkpoint access and run the v0.11 execution bundle only after the probe passes and the exact image/runtime contract is approved.
 6. Import the bounded `hra-bionemo-result.json` and review runtime provenance before comparing provider output fields.
 
-For the preferred maintained path, the static source review, reproducible fixture bundle, public artifact-fetch verification, and non-networking build-readiness gate are complete. The remaining bounded verification is to review the applicable licence terms, pull the exact base digest manually, rerun readiness with the extracted artifact directory, build the derived image offline, and run one bundled fixture. The result must pass exact-plan import validation before any broader input or provider comparison is considered.
+For the preferred maintained path, the static source review, reproducible fixture bundle, public artifact-fetch verification, non-networking build-readiness gate, and explicit offline-build gate are complete. The build command itself remains unexecuted. The remaining bounded verification is to review the applicable licence terms, pull the exact base digest manually, rerun readiness with the extracted artifact directory, execute the confirmed offline build, and run one bundled fixture. The result must pass exact-plan import validation before any broader input or provider comparison is considered.
 
 No biological interpretation, model ranking, treatment relevance, efficacy, safety, or clinical claim is part of this experiment.

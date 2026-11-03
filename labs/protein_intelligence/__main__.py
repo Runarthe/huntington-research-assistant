@@ -30,6 +30,9 @@ from labs.protein_intelligence.bionemo_recipes_execution import (
 from labs.protein_intelligence.bionemo_recipes_readiness import (
     inspect_bionemo_recipes_readiness,
 )
+from labs.protein_intelligence.bionemo_recipes_build import (
+    build_bionemo_recipes_image,
+)
 from labs.protein_intelligence.local_esm2 import LocalESM2Config
 from labs.protein_intelligence.manifests import (
     ManifestValidationError,
@@ -200,6 +203,30 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Return exit code 3 unless every required build input is ready.",
     )
+    recipes_build_parser = subparsers.add_parser(
+        "bionemo-recipes-build",
+        help="Build the bounded image from exact local inputs without pulling or running it.",
+    )
+    recipes_build_parser.add_argument(
+        "--bundle",
+        required=True,
+        help="Path to the exact HRA Recipes fixture ZIP used for extraction.",
+    )
+    recipes_build_parser.add_argument(
+        "--artifact-root",
+        required=True,
+        help="Exact extracted build context containing model/ and wheelhouse/.",
+    )
+    recipes_build_parser.add_argument(
+        "--terms-reviewed",
+        action="store_true",
+        help="Record only that the user reviewed applicable terms; HRA accepts nothing on their behalf.",
+    )
+    recipes_build_parser.add_argument(
+        "--confirm-offline-build",
+        action="store_true",
+        help="Explicitly permit one local, pull-disabled, network-disabled Docker build.",
+    )
 
     plan_parser = subparsers.add_parser(
         "plan",
@@ -329,6 +356,15 @@ def main(argv: list[str] | None = None) -> int:
             )
             _write_json(report.model_dump(mode="json"))
             return 3 if args.strict and report.status != "ready-to-build" else 0
+        if args.command == "bionemo-recipes-build":
+            report = build_bionemo_recipes_image(
+                Path(args.bundle).read_bytes(),
+                artifact_root=args.artifact_root,
+                terms_reviewed=args.terms_reviewed,
+                confirmed=args.confirm_offline_build,
+            )
+            _write_json(report.model_dump(mode="json"))
+            return 0 if report.status == "built" else 3
         if args.command == "plan":
             target = get_protein_target(args.target)
             _write_json(

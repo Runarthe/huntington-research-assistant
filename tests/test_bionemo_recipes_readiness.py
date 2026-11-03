@@ -266,6 +266,19 @@ def test_artifact_directory_rejects_wheel_size_mismatch(tmp_path, monkeypatch) -
         readiness.verify_bionemo_recipes_artifact_directory(tmp_path)
 
 
+def test_artifact_directory_rejects_unexpected_artifact(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(readiness, "MODEL_ARTIFACTS", ())
+    monkeypatch.setattr(readiness, "RUNTIME_WHEELS", ())
+    (tmp_path / "model").mkdir()
+    (tmp_path / "wheelhouse").mkdir()
+    (tmp_path / "model" / "unlocked.bin").write_bytes(b"unexpected")
+
+    with pytest.raises(
+        readiness.BioNeMoRecipesExecutionError, match="Unexpected model artifact"
+    ):
+        readiness.verify_bionemo_recipes_artifact_directory(tmp_path)
+
+
 def test_ready_to_build_requires_every_required_local_input(
     tmp_path, monkeypatch
 ) -> None:

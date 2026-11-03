@@ -21,6 +21,7 @@ All notable project changes are documented here. The project follows semantic ve
 - Added CLI and Protein Lab downloads for the code review, runtime review, exact plan, and fixture bundle, plus import validation for bounded Recipes result metadata.
 - Added a non-networking Recipes build-readiness report for the CLI and Protein Lab. It validates the exact fixture bundle, host blockers, local Docker endpoint, base-image presence, terms-review declaration, and optional artifact directory without pulling or starting a container.
 - Added exact offline verification for an extracted `model/` and `wheelhouse/` directory, including symlink rejection and all pinned hashes.
+- Added a CLI-only, readiness-gated offline image build command. It verifies every extracted bundle file, rejects unexpected context entries, requires a separate confirmation, disables pulls and build networking, and validates the derived image ID and provenance labels without running the model.
 
 ### Fixed
 
@@ -38,6 +39,7 @@ All notable project changes are documented here. The project follows semantic ve
 - The model-card metadata says MIT while the repository LICENSE and source header identify Apache 2.0. HRA records the discrepancy, redistributes no model artifact, and requires human licence review.
 - The maintained runtime accepts one bundled sequence window of at most 64 residues, batch size one, no network, a read-only root filesystem, dropped capabilities, no full embedding export, and no biological or clinical interpretation.
 - A readiness report can say `ready-to-build` only; it never claims that an image was built, a GPU is supported, or a model executed.
+- Streamlit never starts the image build. The CLI build records only local engineering provenance and cannot proceed from a modified or unverified build context.
 
 ## [0.11.0] - 2026-07-19
 

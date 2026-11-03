@@ -42,6 +42,18 @@ python -m labs.protein_intelligence bionemo-recipes-readiness \
 
 `--terms-reviewed` records only the user's declaration and does not accept any term on the user's behalf. The readiness status means only that required local inputs are present for a build.
 
+After readiness passes, run the repository CLI from a separate terminal to perform the exact offline build:
+
+```bash
+python -m labs.protein_intelligence bionemo-recipes-build \
+  --bundle hra-bionemo-recipes-htt.zip \
+  --artifact-root EXTRACTED_RUNTIME_DIRECTORY \
+  --terms-reviewed \
+  --confirm-offline-build
+```
+
+This rechecks every build-context file against the ZIP, refuses unexpected entries, disables pulls and build networking, and records the verified local image ID. It does not run the image or model.
+
 ## Prepare the Base Image
 
 After reviewing and accepting the applicable NVIDIA terms yourself, pull the exact digest shown in `runtime-review.json`. Do not replace it with a tag.

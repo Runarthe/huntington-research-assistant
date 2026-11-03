@@ -175,6 +175,7 @@ See [V0_11_PROVIDER_PARITY.md](V0_11_PROVIDER_PARITY.md) for the implemented off
 - Pin a maintained BioNeMo Recipes release and small public ESM-2 checkpoint, including exact custom-code and weight identities. **Implemented.**
 - Review the pinned model source and define a reproducible Linux/CUDA/TransformerEngine fixture environment. **Implemented as a static review and unexecuted runtime bundle.**
 - Validate local host, bundle, Docker endpoint, base presence, terms declaration, and exact artifact directory before building. **Implemented as a non-networking readiness gate.**
+- Build only from the exact verified context with a separate confirmation, pulls disabled, build networking disabled, and derived-image provenance checks. **Implemented as a CLI-only gate; not yet executed.**
 - After human licence review, pull the exact base digest, build offline, and run one bounded fixture; preserve only runtime provenance, shapes, and checksums.
 - Execute one reviewed ESM-2 workflow from the v0.11 bundle using an immutable container digest.
 - Import only bounded provenance metadata into Protein Lab; keep registry credentials and full vectors outside the app.

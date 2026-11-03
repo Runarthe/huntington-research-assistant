@@ -201,6 +201,19 @@ def verify_bionemo_recipes_artifact_directory(
                 f"Artifact {label} path must be an existing, non-linked directory."
             )
 
+    expected_model_files = {artifact.filename for artifact in MODEL_ARTIFACTS}
+    expected_wheel_files = {artifact.filename for artifact in RUNTIME_WHEELS}
+    for label, artifact_directory, expected_files in (
+        ("model", model_directory, expected_model_files),
+        ("wheelhouse", wheel_directory, expected_wheel_files),
+    ):
+        actual_files = {path.name for path in artifact_directory.iterdir()}
+        unexpected = sorted(actual_files - expected_files)
+        if unexpected:
+            raise BioNeMoRecipesExecutionError(
+                f"Unexpected {label} artifact: {unexpected[0]}"
+            )
+
     model_bytes = 0
     wheel_bytes = 0
     for artifact in MODEL_ARTIFACTS:
