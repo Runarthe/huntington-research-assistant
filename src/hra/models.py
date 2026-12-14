@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
@@ -36,6 +37,7 @@ class Paper(BaseModel):
     title: str = Field(default="Untitled")
     authors: list[Author] = Field(default_factory=list)
     year: int | None = None
+    first_publication_date: date | None = None
     journal: str | None = None
     doi: str | None = None
     pmid: str | None = None
@@ -68,6 +70,16 @@ class Paper(BaseModel):
         if 1800 <= year <= 2200:
             return year
         return None
+
+    @field_validator("first_publication_date", mode="before")
+    @classmethod
+    def parse_publication_date(cls, value: Any) -> date | None:
+        if isinstance(value, date):
+            return value
+        try:
+            return date.fromisoformat(value) if isinstance(value, str) else None
+        except ValueError:
+            return None
 
     @field_validator("citation_count", mode="before")
     @classmethod

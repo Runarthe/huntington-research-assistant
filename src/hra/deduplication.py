@@ -34,6 +34,7 @@ def _merge_papers(primary: Paper, secondary: Paper) -> Paper:
         "title",
         "authors",
         "year",
+        "first_publication_date",
         "journal",
         "doi",
         "pmid",

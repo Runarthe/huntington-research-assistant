@@ -20,6 +20,7 @@ This project is not affiliated with any medical association, including the Norwe
 ## Features
 
 - Search Europe PMC and PubMed for Huntington-related research papers.
+- Start with a “What’s new?” overview of recent publications and recruiting registry entries, with original links and an optional filter for listed sites in Norway.
 - Expand simple user queries into a Huntington's disease literature context.
 - Display titles, authors, year, journal, DOI, PMID, abstract snippets, source links, citation counts, and open-access flags where available.
 - Display publication types and prominent Europe PMC retraction/correction notices.

@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import time
 import xml.etree.ElementTree as ET
+from datetime import date
 from typing import Any
 
 import httpx
@@ -146,6 +147,7 @@ class PubMedClient:
             title=_plain_text(_text(article_node, "ArticleTitle") or "Untitled"),
             authors=_authors(article_node),
             year=_publication_year(article_node),
+            first_publication_date=_first_publication_date(article_node, pubmed_data),
             journal=_text(article_node, "Journal/Title"),
             doi=_article_id(pubmed_data, "doi"),
             pmid=pmid,
@@ -185,6 +187,41 @@ def _publication_year(article: ET.Element | None) -> int | None:
         if year:
             return year
     return None
+
+
+_MONTHS = {
+    name: month for month, name in enumerate(
+        ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+        1,
+    )
+}
+
+
+def _first_publication_date(
+    article: ET.Element | None, pubmed_data: ET.Element | None
+) -> date | None:
+    nodes: list[ET.Element] = []
+    if article is not None:
+        nodes.extend(article.findall("ArticleDate"))
+        nodes.extend(article.findall("Journal/JournalIssue/PubDate"))
+    if pubmed_data is not None:
+        nodes.extend(
+            d for d in pubmed_data.findall("History/PubMedPubDate")
+            if d.attrib.get("PubStatus") in {"epublish", "ppublish"}
+        )
+    dates: list[date] = []
+    for node in nodes:
+        year = _safe_int(_text(node, "Year"))
+        month_name = _text(node, "Month") or ""
+        month = _safe_int(month_name) or _MONTHS.get(month_name[:3].title())
+        day = _safe_int(_text(node, "Day"))
+        if year is None or month is None or day is None:
+            continue
+        try:
+            dates.append(date(year, month, day))
+        except ValueError:
+            continue
+    return min(dates, default=None)
 
 
 def _abstract(article: ET.Element | None) -> str | None:

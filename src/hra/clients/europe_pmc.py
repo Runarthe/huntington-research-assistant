@@ -62,16 +62,20 @@ class EuropePMCClient:
         except ValueError as exc:
             raise EuropePMCError("Europe PMC returned invalid JSON.") from exc
 
-        result_list = data.get("resultList", {}).get("result", [])
-        papers = tag_papers([self._parse_paper(item) for item in result_list])
-        return SearchResponse(
-            query=query,
-            page=page,
-            page_size=page_size,
-            total_results=self._safe_int(data.get("hitCount")),
-            papers=papers,
-            next_cursor_mark=data.get("nextCursorMark"),
-        )
+        try:
+            result_list = data.get("resultList", {}).get("result", [])
+            if not isinstance(result_list, list):
+                raise TypeError("Expected a list of literature records")
+            return SearchResponse(
+                query=query,
+                page=page,
+                page_size=page_size,
+                total_results=self._safe_int(data.get("hitCount")),
+                papers=tag_papers([self._parse_paper(item) for item in result_list]),
+                next_cursor_mark=data.get("nextCursorMark"),
+            )
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise EuropePMCError("Europe PMC returned an unexpected response format.") from exc
 
     def count_by_year(
         self,
@@ -144,6 +148,7 @@ class EuropePMCClient:
             title=_plain_text(item.get("title") or "Untitled"),
             authors=self._parse_authors(item),
             year=item.get("pubYear") or item.get("firstPublicationDate"),
+            first_publication_date=item.get("firstPublicationDate"),
             journal=item.get("journalTitle"),
             doi=item.get("doi"),
             pmid=item.get("pmid"),

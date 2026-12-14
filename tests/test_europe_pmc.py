@@ -177,3 +177,11 @@ def test_parse_paper_cleans_structured_abstract_markup() -> None:
     assert paper.abstract == (
         "Objective: To study HTT. Methods: We tested HTT-expressing cells."
     )
+
+
+def test_europe_pmc_exposes_first_publication_date_without_requiring_it():
+    from datetime import date
+
+    client = EuropePMCClient()
+    assert client._parse_paper({"id": "1", "firstPublicationDate": "2026-12-12"}).first_publication_date == date(2026, 12, 12)
+    assert client._parse_paper({"id": "2", "firstPublicationDate": "2026"}).first_publication_date is None

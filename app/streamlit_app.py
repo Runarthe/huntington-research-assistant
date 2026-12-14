@@ -24,6 +24,8 @@ if loaded_hra is not None:
             if module_name == "hra" or module_name.startswith("hra."):
                 del sys.modules[module_name]
 
+from app.research_home import render_research_home
+
 from hra.cache import SearchCache
 from hra.clients.clinical_trials import (
     TRIAL_STATUS_OPTIONS,
@@ -2321,6 +2323,7 @@ def main() -> None:
     cache = get_cache()
 
     (
+        home_tab,
         search_tab,
         reading_list_tab,
         evidence_tab,
@@ -2330,6 +2333,7 @@ def main() -> None:
         knowledge_tab,
     ) = st.tabs(
         [
+            translate(language, "home_tab"),
             translate(language, "search_tab"),
             translate(language, "reading_list_tab"),
             translate(language, "evidence_tab"),
@@ -2339,6 +2343,9 @@ def main() -> None:
             translate(language, "knowledge_tab"),
         ]
     )
+
+    with home_tab:
+        render_research_home(language)
 
     with search_tab:
         run_search_panel(

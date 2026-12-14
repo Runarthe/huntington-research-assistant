@@ -97,3 +97,25 @@ PUBMED_XML = """<?xml version="1.0" encoding="UTF-8"?>
   </PubmedArticle>
 </PubmedArticleSet>
 """
+
+
+def test_pubmed_extracts_earliest_complete_publication_date_but_not_index_date():
+    from datetime import date
+    from xml.etree import ElementTree as ET
+
+    xml = PUBMED_XML.replace(
+        "<ArticleTitle>",
+        "<ArticleDate><Year>2025</Year><Month>06</Month><Day>08</Day></ArticleDate><ArticleTitle>",
+    ).replace(
+        "<PubmedData>",
+        '<PubmedData><History>'
+        '<PubMedPubDate PubStatus="pubmed"><Year>2024</Year><Month>10</Month><Day>2</Day></PubMedPubDate>'
+        '<PubMedPubDate PubStatus="epublish"><Year>2025</Year><Month>May</Month><Day>31</Day></PubMedPubDate>'
+        '</History>',
+    )
+    article = ET.fromstring(xml).find("PubmedArticle")
+    assert article is not None
+    assert PubMedClient()._parse_article(article).first_publication_date == date(2025, 5, 31)
+    without_full_date = ET.fromstring(PUBMED_XML).find("PubmedArticle")
+    assert without_full_date is not None
+    assert PubMedClient()._parse_article(without_full_date).first_publication_date is None
