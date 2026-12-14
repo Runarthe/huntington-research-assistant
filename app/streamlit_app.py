@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sqlite3
 import sys
 import json
@@ -2280,6 +2281,14 @@ def main() -> None:
         key="ui-language",
     )
     language = LANGUAGE_OPTIONS[language_name]
+    st.title("Huntington Research Assistant")
+    st.warning(medical_disclaimer(language))
+    st.caption(prohibited_guidance(language))
+
+    if os.getenv("HRA_PUBLIC_OVERVIEW_ONLY", "").strip().casefold() in {"1", "true", "yes", "on"}:
+        render_research_home(language)
+        return
+
     norwegian_generation_enabled = experimental_norwegian_summaries_enabled()
     if language == "no" and not norwegian_generation_enabled:
         summary_mode = "research"
@@ -2300,10 +2309,6 @@ def main() -> None:
         horizontal=True,
         key="explanation-mode",
     )
-
-    st.title("Huntington Research Assistant")
-    st.warning(medical_disclaimer(language))
-    st.caption(prohibited_guidance(language))
 
     summary_config = SummarizationConfig.from_env()
     if language == "no" and not norwegian_generation_enabled:

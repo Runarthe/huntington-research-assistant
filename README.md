@@ -170,6 +170,7 @@ Supported variables:
 - `HRA_EUROPE_PMC_EMAIL`: optional contact email sent in the Europe PMC user agent.
 - `HRA_NCBI_EMAIL`: optional contact email sent to NCBI E-utilities. NCBI recommends including a contact email for tools that use E-utilities.
 - `HRA_NCBI_API_KEY`: optional NCBI API key for higher E-utilities rate limits. It is not required for normal local use.
+- `HRA_PUBLIC_OVERVIEW_ONLY`: set to `true` to run the [overview-only preview](docs/OVERVIEW_PREVIEW.md) without the reading list, local history, or AI.
 - `HRA_TRUST_ENV`: set to `true` only if provider requests should use system proxy environment variables. Defaults to `false` to avoid broken local proxy settings.
 
 No API keys are required or hardcoded. If local summarization is unavailable, the app still searches literature sources.

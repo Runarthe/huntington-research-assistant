@@ -116,3 +116,26 @@ def test_home_uses_pubmed_and_labels_that_source_after_europe_pmc_failure(monkey
     assert any("Showing PubMed results instead" in x.value for x in home.caption)
     assert "Fallback publication" in " ".join(x.value for x in home.markdown)
     assert "[dp]" in fallback.call_args.args[0]
+
+
+def test_overview_only_mode_omits_local_history_free_text_and_ai(monkeypatch, tmp_path):
+    cache = tmp_path / "should-not-exist.sqlite3"
+    monkeypatch.setenv("HRA_CACHE_PATH", str(cache))
+    monkeypatch.setenv("HRA_PUBLIC_OVERVIEW_ONLY", "true")
+    st.cache_data.clear()
+    with (
+        patch("hra.summarization.local_llm_status") as llm,
+        patch.object(EuropePMCClient, "search", return_value=SearchResponse(
+            query="fixture", page=1, page_size=25
+        )) as literature,
+        patch.object(ClinicalTrialsClient, "search", return_value=ClinicalTrialResponse()),
+    ):
+        app = AppTest.from_file(str(APP), default_timeout=30).run()
+        assert not app.tabs and not app.text_input
+        assert not cache.exists()
+        literature.assert_not_called()
+        app.button(key="home-load").click().run()
+        assert not app.exception and not app.text_input
+        assert not cache.exists()
+        assert any("ClinicalTrials.gov · Retrieved" in x.value for x in app.caption)
+        llm.assert_not_called()
