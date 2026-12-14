@@ -84,12 +84,21 @@ class ClinicalTrialsClient:
         except ValueError as exc:
             raise ClinicalTrialsError("ClinicalTrials.gov returned invalid JSON.") from exc
 
-        studies = [self._parse_study(item) for item in data.get("studies", [])]
-        return ClinicalTrialResponse(
-            total_results=_safe_int(data.get("totalCount")),
-            studies=studies,
-            next_page_token=data.get("nextPageToken"),
-        )
+        try:
+            if not isinstance(data, dict):
+                raise TypeError("Expected a JSON object")
+            study_records = data.get("studies", [])
+            if not isinstance(study_records, list):
+                raise TypeError("Expected a list of studies")
+            return ClinicalTrialResponse(
+                total_results=_safe_int(data.get("totalCount")),
+                studies=[self._parse_study(item) for item in study_records],
+                next_page_token=data.get("nextPageToken"),
+            )
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise ClinicalTrialsError(
+                "ClinicalTrials.gov returned an unexpected response format."
+            ) from exc
 
     def _parse_study(self, item: dict[str, Any]) -> ClinicalTrial:
         protocol = item.get("protocolSection", {})

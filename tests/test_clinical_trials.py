@@ -1,4 +1,8 @@
-from hra.clients.clinical_trials import ClinicalTrialsClient
+from unittest.mock import MagicMock, Mock
+
+import pytest
+
+from hra.clients.clinical_trials import ClinicalTrialsClient, ClinicalTrialsError
 
 
 def test_clinical_trials_client_parses_official_v2_shape(monkeypatch) -> None:
@@ -80,3 +84,24 @@ def test_clinical_trials_client_parses_official_v2_shape(monkeypatch) -> None:
     assert trial.interventions == ["Drug: Example compound"]
     assert trial.countries == ["Norway"]
     assert str(trial.source_url).endswith("/NCT12345678")
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        ["unexpected top-level array"],
+        {"studies": None},
+        {"studies": ["unexpected study"]},
+        {"studies": [{"protocolSection": None}]},
+        {"nextPageToken": []},
+    ],
+)
+def test_clinical_trials_invalid_response_becomes_registry_error(monkeypatch, payload) -> None:
+    response = Mock()
+    response.json.return_value = payload
+    session = MagicMock()
+    session.__enter__.return_value.get.return_value = response
+    monkeypatch.setattr("hra.clients.clinical_trials.requests.Session", lambda: session)
+
+    with pytest.raises(ClinicalTrialsError, match="unexpected response format"):
+        ClinicalTrialsClient().search()

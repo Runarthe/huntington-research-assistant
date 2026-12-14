@@ -4,8 +4,10 @@ from unittest.mock import patch
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
+from hra.clients.clinical_trials import ClinicalTrialsClient, ClinicalTrialsError
 from hra.clients.europe_pmc import EuropePMCClient
-from hra.models import Paper, SearchResponse
+from hra.clients.pubmed import PubMedClient
+from hra.models import ClinicalTrial, ClinicalTrialResponse, Paper, SearchResponse
 from app.streamlit_app import (
     _blueprint_available_execution_modes,
     _blueprint_cli_commands,
@@ -184,3 +186,68 @@ def test_blueprint_preview_hides_mock_artifacts_for_planned_provider() -> None:
     assert "Download mock manifest JSON" not in {
         button.label for button in app.get("download_button")
     }
+
+
+def test_literature_form_combines_and_deduplicates_provider_results(
+    monkeypatch, tmp_path
+) -> None:
+    monkeypatch.setenv("HRA_CACHE_PATH", str(tmp_path / "test.sqlite3"))
+    st.cache_data.clear()
+    paper = Paper(id="epmc-fixture", pmid="12345678", title="Literature search fixture")
+    pubmed_duplicate = paper.model_copy(
+        update={"id": "pubmed-fixture", "source_provider": "PubMed"}
+    )
+    first_page = SearchResponse(query="fixture", page=1, page_size=10, total_results=1)
+    with (
+        patch.object(
+            EuropePMCClient, "search",
+            return_value=first_page.model_copy(update={"papers": [paper]}),
+        ) as europe_search,
+        patch.object(EuropePMCClient, "count_by_year", return_value=[]),
+        patch.object(
+            PubMedClient, "search",
+            return_value=first_page.model_copy(update={"papers": [pubmed_duplicate]}),
+        ) as pubmed_search,
+    ):
+        app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
+        app.text_input(key="general-query").set_value("biomarkers")
+        app.multiselect(key="general-sources").set_value(["Europe PMC", "PubMed"])
+        next(button for button in app.button if button.label == "Search literature").click().run()
+
+    assert not app.exception
+    assert [heading.value for heading in app.subheader].count(paper.title) == 1
+    assert "biomarkers" in europe_search.call_args.args[0]
+    assert "biomarkers" in pubmed_search.call_args.args[0]
+
+
+def test_trial_tracker_recovers_after_registry_error(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("HRA_CACHE_PATH", str(tmp_path / "test.sqlite3"))
+    st.cache_data.clear()
+    trial = ClinicalTrial(
+        nct_id="NCT12345678",
+        brief_title="Trial tracker fixture",
+        overall_status="RECRUITING",
+        source_url="https://clinicaltrials.gov/study/NCT12345678",
+    )
+    response = ClinicalTrialResponse(total_results=1, studies=[trial])
+    with patch.object(
+        ClinicalTrialsClient,
+        "search",
+        side_effect=[ClinicalTrialsError("Unexpected response format"), response],
+    ) as search:
+        app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
+        app.text_input(key="trial-other-terms").set_value("  clinical   outcomes ")
+        next(
+            button for button in app.button if button.label == "Search ClinicalTrials.gov"
+        ).click().run()
+        assert not app.exception
+        assert any("Unexpected response format" in error.value for error in app.error)
+
+        next(
+            button for button in app.button if button.label == "Search ClinicalTrials.gov"
+        ).click().run()
+        assert not app.exception
+        assert not app.error
+        assert trial.brief_title in {heading.value for heading in app.subheader}
+
+    assert search.call_args.kwargs["other_terms"] == "clinical outcomes"
