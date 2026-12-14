@@ -36,6 +36,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Results from multiple sources are deduplicated by PMID, DOI, and title/year. "
             "Total counts are approximate across providers."
         ),
+        "literature_search_unavailable": "Could not search {sources}. Please try again.",
+        "literature_partial_results": "{sources} did not respond. Showing results from the available source.",
+        "europe_pmc_no_page": "No Europe PMC page is available at this position.",
+        "dashboard_waiting_for_europe_pmc": "Publication trends need a successful Europe PMC search.",
         "category_filters": "Category filters",
         "category_filters_help": (
             "Optional topic filters based on simple keywords in the title and abstract."
@@ -64,7 +68,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "search_trials": "Search clinical trial literature",
         "search_recent": "Search recent publications",
         "expanded_query": "Expanded query",
-        "searching": "Searching Europe PMC...",
+        "searching": "Searching literature sources...",
         "loading_dashboard": "Calculating publication trend...",
         "start_search": "Enter a topic and search Europe PMC to begin.",
         "timeline": "Timeline",
@@ -87,7 +91,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "The dashboard above is calculated separately from all matching records."
         ),
         "page_status": "Page {page} of {total_pages}",
-        "pagination_help": "Showing {shown} articles on this page. Use the controls to browse all {total:,} matches.",
+        "pagination_help": "Showing {shown} articles on this page. Use the controls to browse available pages.",
         "previous_page": "Previous page",
         "next_page": "Next page",
         "download_csv": "Download this page as CSV",
@@ -618,6 +622,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Resultater fra flere kilder dedupliseres etter PMID, DOI og tittel/år. "
             "Totalt antall treff er omtrentlig på tvers av kilder."
         ),
+        "literature_search_unavailable": "Kunne ikke søke i {sources}. Prøv igjen.",
+        "literature_partial_results": "{sources} svarte ikke. Viser treff fra kilden som svarte.",
+        "europe_pmc_no_page": "Ingen side fra Europe PMC er tilgjengelig her.",
+        "dashboard_waiting_for_europe_pmc": "Publikasjonstrender krever et vellykket søk i Europe PMC.",
         "category_filters": "Kategorifiltre",
         "category_filters_help": (
             "Valgfrie temafiltre basert på enkle nøkkelord i tittel og abstrakt."
@@ -646,7 +654,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "search_trials": "Søk etter litteratur om kliniske studier",
         "search_recent": "Søk etter nylige publikasjoner",
         "expanded_query": "Utvidet søk",
-        "searching": "Søker i Europe PMC...",
+        "searching": "Søker i litteraturkildene...",
         "loading_dashboard": "Beregner publikasjonstrend...",
         "start_search": "Skriv inn et tema og søk i Europe PMC for å begynne.",
         "timeline": "Tidslinje",
@@ -669,7 +677,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Oversikten ovenfor beregnes separat fra alle samsvarende poster."
         ),
         "page_status": "Side {page} av {total_pages}",
-        "pagination_help": "Viser {shown} artikler på denne siden. Bruk kontrollene for å bla i alle {total:,} treff.",
+        "pagination_help": "Viser {shown} artikler på denne siden. Bruk kontrollene for å bla i tilgjengelige sider.",
         "previous_page": "Forrige side",
         "next_page": "Neste side",
         "download_csv": "Last ned denne siden som CSV",

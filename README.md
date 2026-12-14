@@ -27,6 +27,7 @@ This project is not affiliated with any medical association, including the Norwe
 - Filter Europe PMC results by topic category, publication year, and open-access status.
 - Browse provider-backed result pages instead of only filtering a small local batch.
 - Deduplicate combined Europe PMC/PubMed results by PMID, DOI, and title/year.
+- Keep showing results from the working literature source if the other source is unavailable, with a notice that the results are partial.
 - Download each paper's metadata and abstract, with direct open-access PDF links where Europe PMC provides them.
 - Export the visible publication page as CSV or BibTeX with source links.
 - Save papers to a local reading list and export the saved set for later review.

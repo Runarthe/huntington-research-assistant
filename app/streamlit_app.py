@@ -711,9 +711,8 @@ def run_search_panel(
         st.session_state[f"{panel_key}-dashboard-pending"] = (
             SOURCE_EUROPE_PMC in selected_sources
         )
-        if SOURCE_EUROPE_PMC not in selected_sources:
-            st.session_state[f"{panel_key}-dashboard"] = []
-            st.session_state.pop(f"{panel_key}-dashboard-error", None)
+        st.session_state[f"{panel_key}-dashboard"] = []
+        st.session_state.pop(f"{panel_key}-dashboard-error", None)
 
     request = st.session_state.get(f"{panel_key}-request")
     if not request:
@@ -721,14 +720,15 @@ def run_search_panel(
         return
 
     page = int(st.session_state.get(f"{panel_key}-page", 1))
+    page_size = int(request["page_size"])
     sources = list(request.get("sources", [SOURCE_EUROPE_PMC]))
     cursor_history = list(
         st.session_state.get(f"{panel_key}-cursor-history", ["*"])
     )
-    if SOURCE_EUROPE_PMC in sources and page > len(cursor_history):
+    if sources == [SOURCE_EUROPE_PMC] and page > len(cursor_history):
         page = len(cursor_history)
         st.session_state[f"{panel_key}-page"] = page
-    cursor_mark = cursor_history[min(page - 1, len(cursor_history) - 1)]
+    cursor_mark = cursor_history[page - 1] if page <= len(cursor_history) else None
     if len(sources) > 1:
         st.info(translate(language, "combined_source_note"))
     if SOURCE_PUBMED in sources:
@@ -737,35 +737,70 @@ def run_search_panel(
 
     papers: list[Paper] = []
     total_results = 0
-    next_cursor_mark: str | None = None
+    total_pages = page
+    successful_sources: set[str] = set()
+    unavailable_sources: list[str] = []
     with st.spinner(translate(language, "searching")):
-        if SOURCE_EUROPE_PMC in sources:
+        if SOURCE_EUROPE_PMC in sources and cursor_mark is not None:
             try:
                 europe_response = search_europe_pmc(
-                    str(request["provider_query"]),
-                    cursor_mark,
-                    page,
-                    int(request["page_size"]),
+                    str(request["provider_query"]), cursor_mark, page, page_size
                 )
-            except EuropePMCError as exc:
-                st.error(str(exc))
-                return
-            papers.extend(europe_response.papers)
-            total_results += europe_response.total_results or len(europe_response.papers)
-            next_cursor_mark = europe_response.next_cursor_mark
+            except EuropePMCError:
+                unavailable_sources.append(SOURCE_EUROPE_PMC)
+            else:
+                successful_sources.add(SOURCE_EUROPE_PMC)
+                papers.extend(europe_response.papers)
+                europe_count = europe_response.total_results or len(europe_response.papers)
+                total_results += europe_count
+                next_cursor = europe_response.next_cursor_mark
+                may_have_more = (
+                    bool(europe_response.papers)
+                    if europe_response.total_results is None
+                    else europe_response.total_results > page * page_size
+                )
+                if may_have_more and next_cursor and next_cursor not in cursor_history[:page]:
+                    if page == len(cursor_history):
+                        cursor_history.append(next_cursor)
+                    elif cursor_history[page] != next_cursor:
+                        cursor_history[page:] = [next_cursor]
+                    st.session_state[f"{panel_key}-cursor-history"] = cursor_history
+                    total_pages = max(total_pages, page + 1, ceil(europe_count / page_size))
+                elif page < len(cursor_history):
+                    st.session_state[f"{panel_key}-cursor-history"] = cursor_history[:page]
+        elif SOURCE_EUROPE_PMC in sources:
+            st.caption(translate(language, "europe_pmc_no_page"))
 
         if SOURCE_PUBMED in sources:
             try:
                 pubmed_response = search_pubmed(
-                    str(request["pubmed_query"]),
-                    page,
-                    int(request["page_size"]),
+                    str(request["pubmed_query"]), page, page_size
                 )
-            except PubMedError as exc:
-                st.error(str(exc))
-                return
-            papers.extend(pubmed_response.papers)
-            total_results += pubmed_response.total_results or len(pubmed_response.papers)
+            except PubMedError:
+                unavailable_sources.append(SOURCE_PUBMED)
+            else:
+                successful_sources.add(SOURCE_PUBMED)
+                papers.extend(pubmed_response.papers)
+                pubmed_count = pubmed_response.total_results or len(pubmed_response.papers)
+                total_results += pubmed_count
+                if pubmed_response.papers:
+                    total_pages = max(total_pages, ceil(pubmed_count / page_size))
+
+    if not successful_sources:
+        st.error(
+            translate(
+                language, "literature_search_unavailable", sources=", ".join(unavailable_sources)
+            )
+        )
+        if page > 1:
+            render_pagination(panel_key, page, page, language, position="top")
+        return
+    if unavailable_sources:
+        st.warning(
+            translate(
+                language, "literature_partial_results", sources=", ".join(unavailable_sources)
+            )
+        )
 
     papers = deduplicate_papers(papers)
     safe_cache_write(cache, "upsert_papers", papers)
@@ -778,11 +813,11 @@ def run_search_panel(
         hide_saved=bool(request.get("hide_saved_papers", False)),
         hide_seen=bool(request.get("hide_seen_papers", False)),
     )
-    papers = papers[: int(request["page_size"])]
-    if next_cursor_mark and len(cursor_history) == page:
-        cursor_history.append(next_cursor_mark)
-        st.session_state[f"{panel_key}-cursor-history"] = cursor_history
-    if st.session_state.pop(f"{panel_key}-dashboard-pending", False):
+    papers = papers[:page_size]
+    if (
+        SOURCE_EUROPE_PMC in successful_sources
+        and st.session_state.pop(f"{panel_key}-dashboard-pending", False)
+    ):
         try:
             with st.spinner(translate(language, "loading_dashboard")):
                 yearly_counts = publication_counts_by_year(
@@ -798,7 +833,6 @@ def run_search_panel(
             st.session_state.pop(f"{panel_key}-dashboard-error", None)
 
     total_results = total_results or len(papers)
-    total_pages = max(1, ceil(total_results / int(request["page_size"])))
     st.caption(
         translate(
             language,
@@ -811,19 +845,14 @@ def run_search_panel(
         st.caption(
             translate(language, "local_hidden_papers", count=locally_hidden_count)
         )
-    st.info(
-        translate(
-            language,
-            "pagination_help",
-            shown=len(papers),
-            total=total_results,
-        )
-    )
+    st.info(translate(language, "pagination_help", shown=len(papers)))
     render_pagination(panel_key, page, total_pages, language, position="top")
 
     st.subheader(translate(language, "publication_dashboard"))
     if SOURCE_EUROPE_PMC not in sources:
         st.caption(translate(language, "dashboard_europe_only"))
+    elif st.session_state.get(f"{panel_key}-dashboard-pending", False):
+        st.caption(translate(language, "dashboard_waiting_for_europe_pmc"))
     else:
         dashboard_error = st.session_state.get(f"{panel_key}-dashboard-error")
         if dashboard_error:
