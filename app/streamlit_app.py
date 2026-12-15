@@ -26,6 +26,7 @@ if loaded_hra is not None:
                 del sys.modules[module_name]
 
 from app.research_home import render_research_home
+from app.symptom_guide import render_symptom_guide
 
 from hra.cache import SearchCache
 from hra.clients.clinical_trials import (
@@ -2284,6 +2285,21 @@ def main() -> None:
     st.title("Huntington Research Assistant")
     st.warning(medical_disclaimer(language))
     st.caption(prohibited_guidance(language))
+
+    views = {
+        "research": "Forskning" if language == "no" else "Research",
+        "symptoms": "Symptomer" if language == "no" else "Symptoms (Norwegian)",
+    }
+    page = st.radio(
+        "Velg side" if language == "no" else "Choose a page",
+        options=list(views),
+        format_func=views.__getitem__,
+        horizontal=True,
+        key="top-level-view",
+    )
+    if page == "symptoms":
+        render_symptom_guide(language)
+        return
 
     if os.getenv("HRA_PUBLIC_OVERVIEW_ONLY", "").strip().casefold() in {"1", "true", "yes", "on"}:
         render_research_home(language)

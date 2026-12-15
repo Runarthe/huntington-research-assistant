@@ -49,3 +49,11 @@ Ask a few willing testers, without collecting personal health or genetic informa
 The useful next improvement is a **reviewed plain-language explanation of individual findings**, distinct from the type labels. A preview card should link each material statement to the original source and separate what the study observed from what it cannot establish. Start with a few hand-reviewed examples before producing summaries automatically. See the [plain-language draft examples](PLAIN_LANGUAGE_EXAMPLES.md) for reviewer and reader testing; these are not displayed in the app.
 
 Before making the full application public, audit session isolation for reading lists, search history and the SQLite cache; avoid collecting personal health data; check upstream terms, caching and outage behavior; and verify the Norwegian wording and mobile experience. This branch has not been deployed.
+
+### Symptom guide preview
+
+Choose **Symptomer** (or **Symptoms (Norwegian)**) above the research overview.
+The guide works without live providers in both app modes and collects no health
+information. It is a sourced education draft, not a diagnostic checklist. Before
+hosting, have a clinician independently review the wording, scope and source
+links; also test navigation on phones and with a keyboard.

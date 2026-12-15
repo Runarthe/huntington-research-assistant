@@ -29,7 +29,8 @@ The research engine is the main track. The public overview presents reviewed res
 - [x] Provide a recent-research and studies overview with a Norway filter and an official route for observational research.
 - [ ] Publish only reviewed plain-language cards: what was tested, what changed, what is uncertain and original sources.
 - [ ] Keep local study status, link to the study owner, and practical ways to participate separate from research findings.
-- [ ] Build a separate Norwegian symptom guide, with an accessible glossary and source links. Cover movement (such as chorea, tremor, stiffness and balance), thinking and memory (including what dementia means), mood and behaviour (including personality changes), and effects on speech, swallowing and daily life. Explain the difference between chorea and tremor; distinguish typical, possible and less typical signs. Explain that symptoms and timing vary, and that the guide cannot diagnose anyone. Start from [Oslo University Hospital’s patient information](https://www.oslo-universitetssykehus.no/behandlinger/huntingtons-sykdom/) and have the clinical wording reviewed.
+- [x] Build a separate Norwegian symptom-guide preview, including chorea vs. tremor, thinking and memory (including dementia), mood and behaviour, and speech and swallowing. Link clinical sources and explain that symptom patterns vary and cannot diagnose anyone.
+- [ ] Have a clinician independently review the Norwegian symptom guide and its scope before any public release; validate mobile and keyboard navigation with readers.
 - [ ] Test mobile, keyboard access and source outages with a few readers. Consider a read-only preview only after the site is useful and privacy has been checked.
 
 Start with [the monitor plan](docs/RESEARCH_EVIDENCE_MONITOR.md) and its local CLI demo.

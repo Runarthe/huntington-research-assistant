@@ -392,3 +392,45 @@ def test_europe_pmc_can_page_when_pubmed_is_down(monkeypatch, tmp_path) -> None:
     assert not app.exception and not app.error
     assert "Europe PMC result page 2" in {heading.value for heading in app.subheader}
     assert app.button(key="general-top-next-page").disabled
+
+
+@pytest.mark.parametrize("overview_only", ["1", "0"])
+def test_norwegian_symptom_preview_is_separate_and_offline(
+    monkeypatch: pytest.MonkeyPatch, overview_only: str
+) -> None:
+    monkeypatch.setenv("HRA_PUBLIC_OVERVIEW_ONLY", overview_only)
+    with (
+        patch.object(PubMedClient, "search") as pubmed,
+        patch.object(EuropePMCClient, "search") as europe_pmc,
+        patch.object(ClinicalTrialsClient, "search") as clinical_trials,
+    ):
+        app = AppTest.from_file(str(APP_PATH), default_timeout=30)
+        app.session_state["top-level-view"] = "symptoms"
+        app.run()
+        assert not app.exception
+        assert "Symptomer ved Huntingtons sykdom" in {heading.value for heading in app.header}
+        text = " ".join(markdown.value for markdown in app.markdown)
+        for phrase in ("Chorea", "Tremor", "Dystoni", "Demens", "apati", "svelge", "oslo-universitetssykehus.no"):
+            assert phrase in text
+        assert "ikke en sjekkliste" in text
+        assert any("faglig gjennomgås" in caption.value for caption in app.caption)
+        assert not app.tabs
+        assert not app.text_input
+        for client in (pubmed, europe_pmc, clinical_trials):
+            client.assert_not_called()
+
+
+def test_overview_navigation_opens_symptoms_and_returns_to_research(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("HRA_PUBLIC_OVERVIEW_ONLY", "1")
+    app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
+    app.selectbox(key="ui-language").select("Norsk").run()
+    assert app.radio(key="top-level-view").options == ["Forskning", "Symptomer"]
+    assert app.button(key="home-load")
+    app.radio(key="top-level-view").set_value("symptoms").run()
+    assert not app.exception
+    assert all(button.key != "home-load" for button in app.button)
+    app.radio(key="top-level-view").set_value("research").run()
+    assert not app.exception
+    assert app.button(key="home-load")
