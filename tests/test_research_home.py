@@ -14,11 +14,15 @@ APP = Path(__file__).parents[1] / "app" / "streamlit_app.py"
 TODAY = datetime.now(timezone.utc).date()
 
 
-def _trial(nct_id: str, title: str, country: str, site_status: str | None) -> ClinicalTrial:
+def _trial(
+    nct_id: str, title: str, country: str, site_status: str | None,
+    *, study_type: str | None = None,
+) -> ClinicalTrial:
     return ClinicalTrial(
         nct_id=nct_id,
         brief_title=title,
         overall_status="RECRUITING",
+        study_type=study_type,
         last_update="2026-12-01",
         source_url=f"https://clinicaltrials.gov/study/{nct_id}",
         locations=[TrialLocation(city="Oslo" if country == "Norway" else "Berlin",
@@ -35,7 +39,8 @@ def test_research_home_can_load_sources_and_switch_region_without_refetch(monkey
     )
     trials = ClinicalTrialResponse(
         studies=[
-            _trial("NCT10000001", "Study with Norway site", "Norway", None),
+            _trial("NCT10000001", "Study with Norway site", "Norway", None,
+                   study_type="OBSERVATIONAL"),
             _trial("NCT10000002", "Study with German site", "Germany", "RECRUITING"),
         ]
     )
@@ -58,6 +63,7 @@ def test_research_home_can_load_sources_and_switch_region_without_refetch(monkey
         assert "News fixture" in " ".join(x.value for x in home.markdown)
         assert any("Forhåndspublisert" in x.value for x in home.caption)
         assert any("Ingen norske studiesteder" in x.value for x in home.caption)
+        assert any(x.value.startswith("Observasjonsstudie:") for x in home.caption)
         assert "Study with Norway site" in " ".join(x.value for x in home.markdown)
         assert "Study with German site" not in " ".join(x.value for x in home.markdown)
         assert {b.label for b in home.get("link_button")} >= {
@@ -67,6 +73,7 @@ def test_research_home_can_load_sources_and_switch_region_without_refetch(monkey
 
         app.radio(key="home-region").set_value("all").run()
         assert "Study with German site" in " ".join(x.value for x in app.tabs[0].markdown)
+        assert any("Studietype er ikke oppgitt" in x.value for x in app.tabs[0].caption)
         literature.assert_called_once()
         registry.assert_called_once()
         assert registry.call_args.kwargs["statuses"] == ["RECRUITING"]

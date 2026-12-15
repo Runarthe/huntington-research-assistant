@@ -43,6 +43,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "home_trial_norway_sites": "Listed Norwegian sites: {locations}",
         "home_trial_norway_recruiting": "Listed as recruiting at these sites: {locations}",
         "home_trial_norway_not_confirmed": "No Norwegian site in this record is marked as recruiting.",
+        "home_trial_kind_observational": "Observational study: follows or measures without assigning an intervention.",
+        "home_trial_kind_interventional": "Interventional study: tests a treatment or another intervention.",
+        "home_trial_kind_expanded_access": "Expanded access record: not a clinical trial.",
+        "home_trial_kind_unknown": "Study type not available in the registry data shown here.",
         "home_participation": "Other ways to take part in research",
         "home_enroll_description": (
             "Enroll-HD at Oslo University Hospital is an observational study. "
@@ -685,6 +689,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "home_trial_norway_sites": "Oppførte norske studiesteder: {locations}",
         "home_trial_norway_recruiting": "Oppført som rekrutterende ved disse studiestedene: {locations}",
         "home_trial_norway_not_confirmed": "Ingen norske studiesteder i denne oppføringen er merket som rekrutterende.",
+        "home_trial_kind_observational": "Observasjonsstudie: følger eller måler uten å tildele et tiltak.",
+        "home_trial_kind_interventional": "Intervensjonsstudie: prøver ut en behandling eller et annet tiltak.",
+        "home_trial_kind_expanded_access": "Registeroppføring om tilgang utenfor en klinisk studie.",
+        "home_trial_kind_unknown": "Studietype er ikke oppgitt i registerdataene som vises her.",
         "home_participation": "Andre måter å delta i forskning",
         "home_enroll_description": (
             "Enroll-HD ved Oslo universitetssykehus er en observasjonsstudie. "

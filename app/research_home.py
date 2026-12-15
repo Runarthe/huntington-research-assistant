@@ -153,6 +153,12 @@ def render_research_home(language: str) -> None:
             st.caption(
                 t("trial_stamp", identifier=trial.nct_id, date=trial.last_update or t("date_unknown"))
             )
+            study_kind = {
+                "OBSERVATIONAL": "observational",
+                "INTERVENTIONAL": "interventional",
+                "EXPANDED_ACCESS": "expanded_access",
+            }.get((trial.study_type or "").strip().upper(), "unknown")
+            st.caption(t(f"trial_kind_{study_kind}"))
             if norway_only:
                 sites = [site for site in trial.locations if site.country == "Norway"]
                 site_names = sorted({
