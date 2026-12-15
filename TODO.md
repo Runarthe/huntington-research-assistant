@@ -6,8 +6,9 @@ The research engine is the main track. The public overview presents reviewed res
 
 - [x] Define a typed, source-linked evidence format: hypothesis, evidence stage, study key, outcome type, direction and review status.
 - [x] Add a local CLI that compares two snapshots. Report new, revised and missing entries; do not interpret missing as a negative result. Show related sources together without assuming they are independent.
-- [ ] Add provenance for fetched records (query, timestamps, last successful check, source outages) and persist successful baselines.
-- [ ] Import baseline results from existing PubMed, Europe PMC and ClinicalTrials.gov clients into a human review queue. Identify related papers, preprints, registries and reused cohorts when known. Include negative, inconclusive and retracted results.
+- [x] Add query provenance, attempted and last successful timestamps, source outage reporting, and atomic local checkpoints of the last successful query window.
+- [x] Collect bounded public metadata from existing PubMed, Europe PMC and ClinicalTrials.gov clients in a local review queue.
+- [ ] Connect reviewed intake records to the evidence ledger across sources. Identify related papers, preprints, registries and reused cohorts when known. Include negative, inconclusive and retracted results.
 - [ ] Validate the whole run against reviewed real papers; schedule a private change digest only after a manual test.
 
 ## P1 — Treatment hypotheses and cross-disease research

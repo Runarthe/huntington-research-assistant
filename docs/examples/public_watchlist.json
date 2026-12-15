@@ -1,0 +1,19 @@
+{
+  "queries": [
+    {
+      "provider": "europe_pmc",
+      "text": "TITLE_ABS:\"Huntington disease\"",
+      "limit": 5
+    },
+    {
+      "provider": "pubmed",
+      "text": "\"Huntington disease\"[tiab]",
+      "limit": 5
+    },
+    {
+      "provider": "clinical_trials",
+      "text": "huntingtin",
+      "limit": 5
+    }
+  ]
+}

@@ -48,4 +48,21 @@ python -m hra.evidence_ledger docs/examples/evidence_snapshot.synthetic.json
 
 Use `--previous path/to/older.json` to compare two compatible snapshots. Repeating the same snapshot should report no changes. The provided example is explicitly synthetic. The CLI reads local records only; it does not fetch sources, judge hypotheses, predict toxicity, or run continuously. A study key is a stable, manually assigned grouping label for known related records. Review, direction and study grouping are supplied in the input, never inferred from missing data.
 
-See the [implementation TODO](../TODO.md) for the next slice: collecting provider records and tracking the last successful source check.
+See the [implementation TODO](../TODO.md) for the next slice: linking reviewed intake records to this evidence ledger.
+
+## Collect a public metadata baseline
+
+```bash
+python -m hra.evidence_intake docs/examples/public_watchlist.json --checkpoint ./hra-watchlist-state.json
+```
+
+The checkpoint belongs on your computer; do not commit it. The collector reads the
+first bounded results window per explicit query using the existing public clients.
+Run one process at a time. A successful query replaces only its own window, while
+an unavailable source retains its last successful window. The report prints
+query settings, returned counts, last success and unreviewed new or revised records.
+Exit 1 means one or more sources failed but the JSON report is still available;
+exit 2 means the report could not be produced. A changed window is not a statement
+about whether a paper was retracted or a result was negative. Provider identifiers
+are retained, not automatically treated as independent confirmations. The intake
+report does not yet assign outcomes, infer relationships or feed the public site.
