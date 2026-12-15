@@ -66,3 +66,27 @@ exit 2 means the report could not be produced. A changed window is not a stateme
 about whether a paper was retracted or a result was negative. Provider identifiers
 are retained, not automatically treated as independent confirmations. The intake
 report does not yet assign outcomes, infer relationships or feed the public site.
+
+### Review a saved intake window
+
+Run `python -m hra.evidence_review docs/examples/public_watchlist.json /tmp/hra-watchlist-state.json`
+to list records with their query key, record ID, metadata fingerprint and last
+successful fetch. This reads saved records, including those from a temporarily
+unavailable source. A bounded window may be stale or incomplete.
+
+To produce an evidence snapshot, supply `--manifest review.json`. The manifest
+has `label`, `synthetic`, `hypotheses`, and `decisions`. Each decision contains
+`query_key`, `record_id`, `metadata_sha256` (from the catalog), and `entry`
+(the format in [the synthetic snapshot](examples/evidence_snapshot.synthetic.json)).
+After reading the original source, the reviewer supplies the locator, observation,
+limitation, study key and `review: "reviewed"`. No findings are extracted or
+approved automatically. The bridge confirms that the source URL and metadata
+fingerprint match, attaches provenance, and emits the snapshot on stdout.
+It does not merge it into any existing ledger.
+
+A changed or missing record asks for re-review; it does not imply a negative
+result or retraction. Correction/retraction flags for the exact URL stop
+export until manually resolved outside this workflow. Matching alternate URLs
+and linking related publications are separate steps. Registry metadata can
+document what was planned or registered, not the direction of clinical results.
+No output from this workflow is published automatically.

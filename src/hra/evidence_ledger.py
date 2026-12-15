@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, HttpUrl, StringConstraints, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, StringConstraints, ValidationError, model_validator
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Stage = Literal["computed", "in_vitro", "animal", "human", "unreported"]
@@ -22,6 +22,14 @@ class Hypothesis(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: Text
     question: Text
+
+
+class IntakeProvenance(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    provider: Literal["europe_pmc", "pubmed", "clinical_trials"]
+    query_key: Text
+    record_id: Text
+    metadata_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
 class Entry(BaseModel):
@@ -38,6 +46,7 @@ class Entry(BaseModel):
     limitation: Text
     direction: Direction = "not_assessed"
     review: Review = "unreviewed"
+    intake: IntakeProvenance | None = None
 
 
 class Snapshot(BaseModel):

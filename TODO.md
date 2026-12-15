@@ -8,7 +8,8 @@ The research engine is the main track. The public overview presents reviewed res
 - [x] Add a local CLI that compares two snapshots. Report new, revised and missing entries; do not interpret missing as a negative result. Show related sources together without assuming they are independent.
 - [x] Add query provenance, attempted and last successful timestamps, source outage reporting, and atomic local checkpoints of the last successful query window.
 - [x] Collect bounded public metadata from existing PubMed, Europe PMC and ClinicalTrials.gov clients in a local review queue.
-- [ ] Connect reviewed intake records to the evidence ledger across sources. Identify related papers, preprints, registries and reused cohorts when known. Include negative, inconclusive and retracted results.
+- [x] Connect explicitly reviewed intake records to the evidence ledger offline; bind each review to a saved source version and surface correction/retraction flags for manual resolution.
+- [ ] Identify matching publications across sources by exact identifiers; keep related papers, preprints, registries and reused cohorts distinct unless their relationship is verified. Reconcile correction/retraction notices across sources.
 - [ ] Validate the whole run against reviewed real papers; schedule a private change digest only after a manual test.
 
 ## P1 — Treatment hypotheses and cross-disease research
