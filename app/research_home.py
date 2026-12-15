@@ -53,6 +53,14 @@ def _retrieved_stamp(value: datetime) -> str:
 
 
 def _render_links(language: str) -> None:
+    st.subheader(translate(language, "home_participation"))
+    st.write(translate(language, "home_enroll_description"))
+    st.caption(translate(language, "home_enroll_check"))
+    st.link_button(
+        translate(language, "home_open_enroll"),
+        "https://www.oslo-universitetssykehus.no/kliniske-studier/"
+        "global-registerstudie-av-huntingtons-sykdom-enroll-hd/",
+    )
     st.subheader(translate(language, "home_more"))
     st.link_button(
         translate(language, "home_open_registry"),

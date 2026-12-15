@@ -15,6 +15,7 @@ Choose **Norsk** in the sidebar if you prefer it. Open **Hva er nytt?** and clic
 
 - **New research:** Up to five recent, dated articles returned by a Huntington’s title/abstract search in Europe PMC, with PubMed as a clearly labelled fallback if Europe PMC fails. Retractions that are marked in source metadata are excluded, and corrections are flagged. A plain-language explanation of the registered publication type gives readers context. It does not assess efficacy, certainty, or the individual paper’s findings.
 - **Studies:** Recruiting is the study-level status from ClinicalTrials.gov, not a promise that a particular site is recruiting. The Norway view uses listed sites and separately shows explicit site statuses where present. Each entry links to the actual study. The date shown is the registry record’s public update date, not an independent verification of recruitment.
+- **Other ways to participate:** Oslo University Hospital’s Enroll-HD page is available even before loading or when the registry fails. This is an observational study, not a treatment trial. Follow the hospital link to check current status, criteria and contact details. This is not another registry feed or a claim about eligibility.
 - Each source is independent: when one fails, the other can still be shown. Source fetch times are displayed. The overview uses a 15-minute in-process cache and is not a comprehensive registry or literature review.
 
 ## Try the overview by itself

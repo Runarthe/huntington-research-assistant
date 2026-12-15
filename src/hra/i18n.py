@@ -43,6 +43,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "home_trial_norway_sites": "Listed Norwegian sites: {locations}",
         "home_trial_norway_recruiting": "Listed as recruiting at these sites: {locations}",
         "home_trial_norway_not_confirmed": "No Norwegian site in this record is marked as recruiting.",
+        "home_participation": "Other ways to take part in research",
+        "home_enroll_description": (
+            "Enroll-HD at Oslo University Hospital is an observational study. "
+            "It collects information over time; it does not test a treatment."
+        ),
+        "home_enroll_check": (
+            "Check the hospital’s own page for current recruitment status, "
+            "participation criteria and contact details. The page is in Norwegian."
+        ),
+        "home_open_enroll": "Enroll-HD at Oslo University Hospital",
         "home_more": "Where to go next",
         "home_open_registry": "Search ClinicalTrials.gov",
         "home_open_community": "Norwegian Huntington’s association: information and local groups",
@@ -675,6 +685,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "home_trial_norway_sites": "Oppførte norske studiesteder: {locations}",
         "home_trial_norway_recruiting": "Oppført som rekrutterende ved disse studiestedene: {locations}",
         "home_trial_norway_not_confirmed": "Ingen norske studiesteder i denne oppføringen er merket som rekrutterende.",
+        "home_participation": "Andre måter å delta i forskning",
+        "home_enroll_description": (
+            "Enroll-HD ved Oslo universitetssykehus er en observasjonsstudie. "
+            "Den samler informasjon over tid og prøver ikke ut en behandling."
+        ),
+        "home_enroll_check": (
+            "Sjekk sykehusets egen side for oppdatert rekrutteringsstatus, "
+            "hvem som kan delta og kontaktinformasjon."
+        ),
+        "home_open_enroll": "Enroll-HD hos Oslo universitetssykehus",
         "home_more": "Hvor kan jeg gå videre?",
         "home_open_registry": "Søk i ClinicalTrials.gov",
         "home_open_community": "Landsforeningen: informasjon og lokale lag",

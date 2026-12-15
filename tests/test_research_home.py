@@ -5,7 +5,7 @@ from unittest.mock import patch
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from hra.clients.clinical_trials import ClinicalTrialsClient
+from hra.clients.clinical_trials import ClinicalTrialsClient, ClinicalTrialsError
 from hra.clients.europe_pmc import EuropePMCClient, EuropePMCError
 from hra.clients.pubmed import PubMedClient, PubMedError
 from hra.models import ClinicalTrial, ClinicalTrialResponse, Paper, SearchResponse, TrialLocation
@@ -139,3 +139,37 @@ def test_overview_only_mode_omits_local_history_free_text_and_ai(monkeypatch, tm
         assert not cache.exists()
         assert any("ClinicalTrials.gov · Retrieved" in x.value for x in app.caption)
         llm.assert_not_called()
+
+
+
+def test_norwegian_participation_link_survives_registry_failure(monkeypatch, tmp_path):
+    monkeypatch.setenv("HRA_CACHE_PATH", str(tmp_path / "home.sqlite3"))
+    st.cache_data.clear()
+    with (
+        patch.object(EuropePMCClient, "search", return_value=SearchResponse(
+            query="fixture", page=1, page_size=25
+        )),
+        patch.object(ClinicalTrialsClient, "search", side_effect=ClinicalTrialsError("Offline")) as registry,
+    ):
+        app = AppTest.from_file(str(APP), default_timeout=30).run()
+        app.selectbox(key="ui-language").select("Norsk").run()
+        registry.assert_not_called()
+
+        def assert_participation():
+            home = app.tabs[0]
+            assert not app.exception
+            assert any("prøver ikke ut en behandling" in x.value for x in home.markdown)
+            assert any(
+                button.label == "Enroll-HD hos Oslo universitetssykehus"
+                and button.proto.url == (
+                    "https://www.oslo-universitetssykehus.no/kliniske-studier/"
+                    "global-registerstudie-av-huntingtons-sykdom-enroll-hd/"
+                )
+                for button in home.get("link_button")
+            )
+
+        assert_participation()
+        app.button(key="home-load").click().run()
+        registry.assert_called_once()
+        assert any("ClinicalTrials.gov" in x.value for x in app.tabs[0].warning)
+        assert_participation()
