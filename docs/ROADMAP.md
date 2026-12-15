@@ -11,6 +11,13 @@ Huntington Research Assistant has two complementary goals:
 
 The stable application must remain useful without an LLM, GPU, NVIDIA account, or paid API. Experimental scientific-AI work must be optional, clearly labelled, and kept separate from verified literature metadata.
 
+## Research evidence monitor
+
+See [RESEARCH_EVIDENCE_MONITOR.md](RESEARCH_EVIDENCE_MONITOR.md) for the proposed
+watchlist and review workflow. It tracks changes in evidence about treatment
+hypotheses, including contradictory and negative findings. The public overview
+can show reviewed outputs; it is not itself the research workflow.
+
 ## Product Tracks
 
 ### Public-Good Application
