@@ -1,0 +1,36 @@
+{
+  "label": "Synthetic demo",
+  "synthetic": true,
+  "hypotheses": [
+    {
+      "id": "demo",
+      "question": "Does a measured change correspond to a meaningful benefit?"
+    }
+  ],
+  "entries": [
+    {
+      "id": "demo-model",
+      "hypothesis_id": "demo",
+      "study_key": "synthetic-1",
+      "title": "Synthetic calculation",
+      "source_url": "https://example.org/model",
+      "locator": "Synthetic fixture, not a real source",
+      "stage": "computed",
+      "outcome": "interaction",
+      "observation": "The example model estimates an interaction.",
+      "limitation": "No measurement or health outcome is part of this example."
+    },
+    {
+      "id": "demo-safety",
+      "hypothesis_id": "demo",
+      "study_key": "synthetic-1",
+      "title": "Synthetic safety record",
+      "source_url": "https://example.org/safety",
+      "locator": "Synthetic fixture, not a real source",
+      "stage": "unreported",
+      "outcome": "safety",
+      "observation": "Safety outcome was not reported in the fixture.",
+      "limitation": "Missing data cannot establish safety."
+    }
+  ]
+}

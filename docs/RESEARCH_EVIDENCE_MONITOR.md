@@ -37,4 +37,15 @@ The output is a reviewable evidence chain, not an automatic clinical verdict: **
 
 Use a small fixed set with a duplicate, a protocol, a null or inconclusive result, a correction, and a provider outage. A reviewer should be able to open the source behind every material statement. Re-running the same inputs should add no new alerts; repeated papers from the same participants must not inflate the evidence; an outage must never masquerade as ‘nothing new’. Start with a dry run and a private review queue, then decide the cadence and publish only reviewed explanations.
 
-First deliverable: a local, repeatable watchlist run and evidence-change report. No GPU, new lab pipeline, automated compound design or patient data is required.
+## Try the first local slice
+
+From the repository root:
+
+```bash
+python -m pip install -e ".[dev]"
+python -m hra.evidence_ledger docs/examples/evidence_snapshot.synthetic.json
+```
+
+Use `--previous path/to/older.json` to compare two compatible snapshots. Repeating the same snapshot should report no changes. The provided example is explicitly synthetic. The CLI reads local records only; it does not fetch sources, judge hypotheses, predict toxicity, or run continuously. A study key is a stable, manually assigned grouping label for known related records. Review, direction and study grouping are supplied in the input, never inferred from missing data.
+
+See the [implementation TODO](../TODO.md) for the next slice: collecting provider records and tracking the last successful source check.

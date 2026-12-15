@@ -1,0 +1,34 @@
+# TODO: Huntington Research Assistant
+
+The research engine is the main track. The public overview presents reviewed results and helps readers find practical next steps. These are research questions and product goals, not treatment recommendations or claims of efficacy.
+
+## P0 — Evidence ledger and review loop
+
+- [x] Define a typed, source-linked evidence format: hypothesis, evidence stage, study key, outcome type, direction and review status.
+- [x] Add a local CLI that compares two snapshots. Report new, revised and missing entries; do not interpret missing as a negative result. Show related sources together without assuming they are independent.
+- [ ] Add provenance for fetched records (query, timestamps, last successful check, source outages) and persist successful baselines.
+- [ ] Import baseline results from existing PubMed, Europe PMC and ClinicalTrials.gov clients into a human review queue. Identify related papers, preprints, registries and reused cohorts when known. Include negative, inconclusive and retracted results.
+- [ ] Validate the whole run against reviewed real papers; schedule a private change digest only after a manual test.
+
+## P1 — Treatment hypotheses and cross-disease research
+
+- [ ] Track lowering mutant huntingtin while preserving normal huntingtin separately from lowering total huntingtin and from the question of restoring normal function. Add other published gene-based approaches as separate hypotheses to assess, not instructions for engineering them.
+- [ ] Review related work from chemistry, biophysics, basic biology and other conditions. Track candidate protective or compensatory mechanisms, where they were observed, what may transfer to Huntington, and what would disprove the connection.
+- [ ] Separate molecular or cellular effects, changes in biomarkers, symptom relief, and slowing disease progression. Never promote a biomarker change alone into patient benefit.
+- [ ] Build a reviewed evidence card for a historical counterexample: [GENERATION HD1](https://www.nejm.org/doi/full/10.1056/NEJMc2300400). Show the recorded effect on mutant huntingtin, clinical outcomes, safety observations, and uncertainty about why these differed. Do not generalize one trial to every lowering approach.
+
+## P2 — Molecular plausibility and safety
+
+- [ ] Compare published molecular interaction estimates with measured results and known negative cases. Record assumptions, model coverage and uncertainty. Keep estimates separate from measurements and clinical findings.
+- [ ] Add a separate evidence track for predicted and observed toxicity or other safety signals. Track endpoint, exposure context, source, model applicability and missing data; do not turn the absence of a signal into a claim of safety. Start by comparing published predictions with measured outcomes using the [OECD assessment framework](https://www.oecd.org/en/publications/q-sar-assessment-framework-guidance-for-the-regulatory-assessment-of-quantitative-structure-activity-relationship-models-and-predictions-second-edition_bbdac345-en.html).
+- [ ] Add checks for cell or tissue context, delivery constraints and unwanted effects reported in literature. No autonomous molecular design, wet-lab execution, clinical ranking or dosing advice.
+
+## P3 — Public overview and usability
+
+- [x] Provide a recent-research and studies overview with a Norway filter and an official route for observational research.
+- [ ] Publish only reviewed plain-language cards: what was tested, what changed, what is uncertain and original sources.
+- [ ] Keep local study status, link to the study owner, and practical ways to participate separate from research findings.
+- [ ] Build a separate Norwegian symptom guide, with an accessible glossary and source links. Cover movement (such as chorea, tremor, stiffness and balance), thinking and memory (including what dementia means), mood and behaviour (including personality changes), and effects on speech, swallowing and daily life. Explain the difference between chorea and tremor; distinguish typical, possible and less typical signs. Explain that symptoms and timing vary, and that the guide cannot diagnose anyone. Start from [Oslo University Hospital’s patient information](https://www.oslo-universitetssykehus.no/behandlinger/huntingtons-sykdom/) and have the clinical wording reviewed.
+- [ ] Test mobile, keyboard access and source outages with a few readers. Consider a read-only preview only after the site is useful and privacy has been checked.
+
+Start with [the monitor plan](docs/RESEARCH_EVIDENCE_MONITOR.md) and its local CLI demo.
