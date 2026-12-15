@@ -85,8 +85,12 @@ fingerprint match, attaches provenance, and emits the snapshot on stdout.
 It does not merge it into any existing ledger.
 
 A changed or missing record asks for re-review; it does not imply a negative
-result or retraction. Correction/retraction flags for the exact URL stop
-export until manually resolved outside this workflow. Matching alternate URLs
-and linking related publications are separate steps. Registry metadata can
+result or retraction. Correction or retraction flags on the exact URL or an exact PMID/DOI match
+stop export until manually resolved outside this workflow. The catalog shows
+verbatim source rows and a group index, keeps registry and publication records
+separate, and never matches on title or trial registration number. A group
+containing competing PMIDs or DOIs is marked conflicted and cannot export.
+Distinct records may still share participants; group counts are not counts of
+independent studies. Registry metadata can
 document what was planned or registered, not the direction of clinical results.
 No output from this workflow is published automatically.

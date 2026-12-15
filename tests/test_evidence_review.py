@@ -43,7 +43,11 @@ def test_review_cli_exports_only_explicit_decisions(tmp_path: Path, capsys):
         path.write_text(model.model_dump_json(), encoding="utf-8")
         paths.append(str(path))
     assert main(paths[:2]) == 0
-    assert len(json.loads(capsys.readouterr().out)["records"]) == 2
+    catalog = json.loads(capsys.readouterr().out)
+    assert len(catalog["records"]) == 2
+    assert catalog["publication_groups"][0]["records"] == [
+        {"query_key": manifest.decisions[0].query_key, "record_id": "fixture"}
+    ]
     assert main(paths[:2] + ["--manifest", paths[2]]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["synthetic"]
@@ -87,3 +91,60 @@ def test_registry_metadata_cannot_export_directional_claim():
         reviewed_snapshot(watchlist, checkpoint, manifest)
     manifest.decisions[0].entry.direction = "not_assessed"
     assert reviewed_snapshot(watchlist, checkpoint, manifest).entries[0].direction == "not_assessed"
+
+
+
+def add_source(watchlist, checkpoint, *, provider="europe_pmc", source_id="alias", **fields):
+    query = Query(provider=provider, text=f"Huntington {source_id}")
+    original = next(iter(next(iter(checkpoint.batches.values())).records.values()))
+    alias = Record.model_validate({**original.model_dump(), "id": source_id, **fields})
+    watchlist.queries.append(query)
+    checkpoint.batches[query.key] = Batch(
+        last_success=datetime(2026, 12, 15, tzinfo=timezone.utc), records={source_id: alias}
+    )
+    return alias
+
+
+def groups(watchlist, checkpoint):
+    from hra.evidence_review import publication_groups, review_catalog
+    return publication_groups(review_catalog(watchlist, checkpoint))
+
+
+def test_matches_exact_doi_preserves_both_urls_and_blocks_flagged_alias():
+    watchlist, checkpoint, manifest = setup_review()
+    decision = manifest.decisions[0]
+    record = checkpoint.batches[decision.query_key].records[decision.record_id]
+    record.identifiers["doi"] = "10.1234/AbC"
+    decision.metadata_sha256 = metadata_digest(record)
+    add_source(watchlist, checkpoint, identifiers={"doi": " https://doi.org/10.1234/abc "},
+               url="https://example.org/alternate", retracted=True)
+    [group] = groups(watchlist, checkpoint)
+    assert group["status"] == "matched"
+    assert [r["record"]["url"] for r in group["records"]] == [
+        "https://example.org/fixture", "https://example.org/alternate"
+    ]
+    with pytest.raises(ValueError, match="matching publication.*correction or retraction"):
+        reviewed_snapshot(watchlist, checkpoint, manifest)
+
+
+def test_conflicting_identifier_chain_needs_manual_resolution():
+    watchlist, checkpoint, manifest = setup_review()
+    add_source(watchlist, checkpoint, identifiers={"pmid": "1", "doi": "10.1234/abc"})
+    add_source(watchlist, checkpoint, source_id="third",
+               identifiers={"pmid": "29", "doi": "10.1234/abc"})
+    [group] = groups(watchlist, checkpoint)
+    assert group["status"] == "conflict"
+    assert group["identifiers"]["pmid"] == ["1", "29"]
+    with pytest.raises(ValueError, match="conflicting publication identifiers"):
+        reviewed_snapshot(watchlist, checkpoint, manifest)
+
+
+def test_does_not_match_by_title_registry_id_or_malformed_identifier():
+    watchlist, checkpoint, _ = setup_review()
+    add_source(watchlist, checkpoint, source_id="preprint",
+               identifiers={"doi": "not a DOI", "nct": "NCT12345678"})
+    add_source(watchlist, checkpoint, source_id="second",
+               identifiers={"doi": "not a DOI", "nct": "NCT12345678"})
+    add_source(watchlist, checkpoint, source_id="study", provider="clinical_trials",
+               identifiers={"pmid": "1", "nct": "NCT12345678"})
+    assert [g["status"] for g in groups(watchlist, checkpoint)] == ["single"] * 4

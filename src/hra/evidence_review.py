@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -55,12 +56,72 @@ def review_catalog(watchlist: Watchlist, checkpoint: Checkpoint) -> list[dict]:
     return rows
 
 
+def _publication_ids(row: dict) -> tuple[tuple[str, str], ...]:
+    if row["provider"] not in {"pubmed", "europe_pmc"}:
+        return ()
+    ids = row["record"]["identifiers"]
+    pmid = ids.get("pmid", "").strip()
+    doi = ids.get("doi", "").strip().lower()
+    for prefix in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/", "doi:"):
+        if doi.startswith(prefix):
+            doi = doi[len(prefix):].strip()
+            break
+    keys = []
+    if re.fullmatch(r"[1-9][0-9]*", pmid):
+        keys.append(("pmid", pmid))
+    if re.fullmatch(r"10\.[0-9]{4,9}/[^\s?#]+", doi):
+        keys.append(("doi", doi))
+    return tuple(keys)
+
+
+def publication_groups(rows: list[dict]) -> list[dict]:
+    """Group exact bibliographic IDs; quarantine incompatible identifier chains."""
+    parents = list(range(len(rows)))
+
+    def root(index):
+        while parents[index] != index:
+            parents[index] = parents[parents[index]]
+            index = parents[index]
+        return index
+
+    indexed = {}
+    keys_by_index = [_publication_ids(row) for row in rows]
+    for index, keys in enumerate(keys_by_index):
+        for key in keys:
+            prior = indexed.setdefault(key, index)
+            a, b = sorted((root(index), root(prior)))
+            parents[b] = a
+
+    members = {}
+    for index in range(len(rows)):
+        members.setdefault(root(index), []).append(index)
+    groups = []
+    for indices in members.values():
+        pmids, dois = (sorted({v for i in indices for k, v in keys_by_index[i] if k == kind})
+                      for kind in ("pmid", "doi"))
+        conflict = len(pmids) > 1 or len(dois) > 1
+        group_rows = [rows[i] for i in indices]
+        groups.append({
+            "status": "conflict" if conflict else "matched" if len(indices) > 1 else "single",
+            "identifiers": {"pmid": pmids, "doi": dois},
+            "records": group_rows,
+            "correction_or_retraction_reported": any(
+                row["record"]["retracted"] or row["record"]["correction"] for row in group_rows
+            ),
+        })
+    return groups
+
+
 def reviewed_snapshot(
     watchlist: Watchlist, checkpoint: Checkpoint, manifest: ReviewManifest
 ) -> Snapshot:
     """Never infer a result, approval, or study relationship from search metadata."""
     catalog = review_catalog(watchlist, checkpoint)
     records = {(row["query_key"], row["record_id"]): row for row in catalog}
+    groups_by_key = {
+        (row["query_key"], row["record_id"]): group
+        for group in publication_groups(catalog) for row in group["records"]
+    }
     flagged_urls = {
         row["record"]["url"] for row in catalog
         if row["record"]["retracted"] or row["record"]["correction"]
@@ -77,6 +138,13 @@ def reviewed_snapshot(
             raise ValueError(f"{item.id}: evidence URL differs from the selected source")
         if str(item.source_url) in flagged_urls:
             raise ValueError(f"{item.id}: source has a correction or retraction flag; resolve manually")
+        group = groups_by_key[(decision.query_key, decision.record_id)]
+        if group["status"] == "conflict":
+            raise ValueError(f"{item.id}: conflicting publication identifiers; resolve manually")
+        if group["correction_or_retraction_reported"]:
+            raise ValueError(
+                f"{item.id}: a matching publication has a correction or retraction flag; resolve manually"
+            )
         if item.review != "reviewed":
             raise ValueError(f"{item.id}: the manifest must explicitly mark the evidence reviewed")
         if row["provider"] == "clinical_trials" and item.direction != "not_assessed":
@@ -113,9 +181,20 @@ def main(argv: list[str] | None = None) -> int:
             manifest = ReviewManifest.model_validate_json(args.manifest.read_text(encoding="utf-8"))
             output = reviewed_snapshot(watchlist, checkpoint, manifest).model_dump(mode="json")
         else:
+            rows = review_catalog(watchlist, checkpoint)
+            groups = publication_groups(rows)
+            for group in groups:
+                group["records"] = [
+                    {"query_key": row["query_key"], "record_id": row["record_id"]}
+                    for row in group["records"]
+                ]
             output = {
-                "records": review_catalog(watchlist, checkpoint),
-                "limits": "Saved windows can be stale. Source metadata does not establish a result.",
+                "records": rows,
+                "publication_groups": groups,
+                "limits": (
+                    "Saved windows can be stale. Exact IDs link records, not independent studies. "
+                    "Conflicts need manual review. Source metadata does not establish a result."
+                ),
             }
     except (OSError, ValueError) as error:
         print(f"Evidence review not generated: {error}", file=sys.stderr)
