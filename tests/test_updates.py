@@ -18,14 +18,14 @@ def _paper(identifier, offset=0, **values):
     )
 
 
-def _trial(identifier, *, status="RECRUITING", country=None, updated=None):
+def _trial(identifier, *, status="RECRUITING", country=None, updated=None, site_status=None):
     return ClinicalTrial(
         nct_id=identifier,
         brief_title=f"Study {identifier}",
         overall_status=status,
         last_update=updated,
         source_url=f"https://clinicaltrials.gov/study/{identifier}",
-        locations=[TrialLocation(country=country)] if country else [],
+        locations=[TrialLocation(country=country, status=site_status)] if country else [],
     )
 
 
@@ -80,3 +80,20 @@ def test_recruiting_studies_use_study_status_and_listed_countries_not_local_elig
     assert [s.nct_id for s in recruiting_studies(studies)] == [
         "NCT10000003", "NCT10000004", "NCT10000001"
     ]
+
+
+
+def test_norway_view_prioritizes_explicit_local_recruitment_before_display_limit():
+    newer_without_confirmation = [
+        _trial(f"NCT1000000{i}", country="Norway", updated=f"2026-12-1{i}")
+        for i in range(1, 7)
+    ]
+    older_with_open_site = _trial(
+        "NCT10000007", country="Norway", updated="2026-12-01", site_status="RECRUITING"
+    )
+    studies = newer_without_confirmation + [older_with_open_site]
+    norway = recruiting_studies(studies, country="Norway")
+    assert len(norway) == 5
+    assert norway[0].nct_id == "NCT10000007"
+    assert norway[1].nct_id == "NCT10000006"
+    assert older_with_open_site not in recruiting_studies(studies)

@@ -83,7 +83,16 @@ def recruiting_studies(
         if study.overall_status == "RECRUITING"
         and (country is None or country in study.countries)
     ]
-    selected.sort(key=lambda study: (study.last_update or "", study.nct_id), reverse=True)
+    # In a country view, a documented open local site is more useful than
+    # a newer overall record that does not confirm local recruitment.
+    def ordering(study: ClinicalTrial) -> tuple[bool, str, str]:
+        recruiting_locally = country is not None and any(
+            site.country == country and site.status == "RECRUITING"
+            for site in study.locations
+        )
+        return recruiting_locally, study.last_update or "", study.nct_id
+
+    selected.sort(key=ordering, reverse=True)
     unique: dict[str, ClinicalTrial] = {}
     for study in selected:
         unique.setdefault(study.nct_id, study)
