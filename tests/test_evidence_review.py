@@ -148,3 +148,27 @@ def test_does_not_match_by_title_registry_id_or_malformed_identifier():
     add_source(watchlist, checkpoint, source_id="study", provider="clinical_trials",
                identifiers={"pmid": "1", "nct": "NCT12345678"})
     assert [g["status"] for g in groups(watchlist, checkpoint)] == ["single"] * 4
+
+
+def test_generation_hd1_draft_runs_through_review_and_ledger(capsys):
+    from hra.evidence_ledger import Snapshot, report
+
+    example = Path(__file__).parents[1] / "docs" / "examples" / "generation_hd1"
+    assert main([str(example / "watchlist.json"), str(example / "checkpoint.json")]) == 0
+    catalog = json.loads(capsys.readouterr().out)
+    assert {row["provider"] for row in catalog["records"]} == {"pubmed", "clinical_trials"}
+    assert {g["status"] for g in catalog["publication_groups"]} == {"single"}
+    assert len(catalog["publication_groups"]) == 2
+    assert main([
+        str(example / "watchlist.json"), str(example / "checkpoint.json"),
+        "--manifest", str(example / "review.json"),
+    ]) == 0
+    snapshot = Snapshot.model_validate_json(capsys.readouterr().out)
+    assert not snapshot.synthetic
+    assert {item.study_key for item in snapshot.entries} == {"NCT03761849"}
+    assert all(item.intake and item.intake.provider == "pubmed" for item in snapshot.entries)
+    assert {(item.outcome, item.direction) for item in snapshot.entries} == {
+        ("biomarker", "supports"), ("progression", "contradicts"),
+        ("progression", "inconclusive"), ("safety", "supports"),
+    }
+    assert len(report(snapshot)["hypotheses"]) == 3

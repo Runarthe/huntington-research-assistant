@@ -1,0 +1,6 @@
+{
+  "queries": [
+    {"provider": "pubmed", "text": "38055260[PMID]", "limit": 1},
+    {"provider": "clinical_trials", "text": "NCT03761849", "limit": 1}
+  ]
+}

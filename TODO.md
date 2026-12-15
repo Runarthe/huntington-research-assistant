@@ -11,14 +11,15 @@ The research engine is the main track. The public overview presents reviewed res
 - [x] Connect explicitly reviewed intake records to the evidence ledger offline; bind each review to a saved source version and surface correction/retraction flags for manual resolution.
 - [x] Match publication records by exact PMID or normalized DOI without dropping source records; block conflicting identifiers and carry provider correction/retraction flags across matched records.
 - [ ] Record verified relationships between distinct publications, preprints, registries, and reused cohorts. Handle related notices without assuming they are the same publication.
-- [ ] Validate the whole run against reviewed real papers; schedule a private change digest only after a manual test.
+- [x] Verify the full review-to-ledger path with one real [GENERATION HD1 example](docs/examples/generation_hd1/README.md).
+- [ ] Validate with more primary sources and known overlaps; schedule a private change digest only after that manual test.
 
 ## P1 — Treatment hypotheses and cross-disease research
 
 - [ ] Track lowering mutant huntingtin while preserving normal huntingtin separately from lowering total huntingtin and from the question of restoring normal function. Add other published gene-based approaches as separate hypotheses to assess, not instructions for engineering them.
 - [ ] Review related work from chemistry, biophysics, basic biology and other conditions. Track candidate protective or compensatory mechanisms, where they were observed, what may transfer to Huntington, and what would disprove the connection.
 - [ ] Separate molecular or cellular effects, changes in biomarkers, symptom relief, and slowing disease progression. Never promote a biomarker change alone into patient benefit.
-- [ ] Build a reviewed evidence card for a historical counterexample: [GENERATION HD1](https://www.nejm.org/doi/full/10.1056/NEJMc2300400). Show the recorded effect on mutant huntingtin, clinical outcomes, safety observations, and uncertainty about why these differed. Do not generalize one trial to every lowering approach.
+- [x] Draft a source-checked [GENERATION HD1 evidence card](docs/examples/generation_hd1/README.md) separating the biomarker, clinical results and safety. Keep it out of the public feed pending specialist review.
 
 ## P2 — Molecular plausibility and safety
 

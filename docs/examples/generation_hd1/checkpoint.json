@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "batches": {
+    "38abcc435c35696b8b1a53dda2e78a6e68c21318e9466f6b4fb3256867e5ef34": {
+      "last_success": "2026-12-15T09:57:59.027725Z",
+      "available_count": 1,
+      "records": {
+        "pubmed:38055260": {
+          "id": "pubmed:38055260",
+          "title": "Tominersen in Adults with Manifest Huntington's Disease.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38055260/",
+          "identifiers": {
+            "pmid": "38055260",
+            "doi": "10.1056/nejmc2300400"
+          },
+          "publication_types": [
+            "Letter"
+          ],
+          "retracted": false,
+          "correction": false,
+          "registry_status": null,
+          "record_date": "2023-12-07"
+        }
+      }
+    },
+    "3c11d2d619f74b5ae46a9edd5657adf4b9739570b0eb62e747da59436cbd2a4d": {
+      "last_success": "2026-12-15T09:57:59.027725Z",
+      "available_count": 1,
+      "records": {
+        "NCT03761849": {
+          "id": "NCT03761849",
+          "title": "A Study to Evaluate the Efficacy and Safety of Intrathecally Administered RO7234292 (RG6042) in Participants With Manifest Huntington's Disease",
+          "url": "https://clinicaltrials.gov/study/NCT03761849",
+          "identifiers": {
+            "nct": "NCT03761849"
+          },
+          "publication_types": [],
+          "retracted": null,
+          "correction": null,
+          "registry_status": "COMPLETED",
+          "record_date": "2024-03-01"
+        }
+      }
+    }
+  }
+}

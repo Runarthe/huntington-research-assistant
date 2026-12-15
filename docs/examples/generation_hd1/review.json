@@ -1,0 +1,96 @@
+{
+  "label": "GENERATION HD1 historical example (editorial draft)",
+  "synthetic": false,
+  "hypotheses": [
+    {
+      "id": "hd1-target",
+      "question": "Did tominersen lower mutant huntingtin measured in cerebrospinal fluid in this trial?"
+    },
+    {
+      "id": "hd1-clinical",
+      "question": "Did the regimens tested here improve clinical outcomes compared with placebo?"
+    },
+    {
+      "id": "hd1-safety",
+      "question": "Was there a higher rate of serious adverse events in the more frequent group?"
+    }
+  ],
+  "decisions": [
+    {
+      "query_key": "38abcc435c35696b8b1a53dda2e78a6e68c21318e9466f6b4fb3256867e5ef34",
+      "record_id": "pubmed:38055260",
+      "metadata_sha256": "8387fa9e1b5a8b63f5e15e434a7921094565fa98d784bc961c8f54050c0f72c9",
+      "entry": {
+        "id": "hd1-biomarker",
+        "hypothesis_id": "hd1-target",
+        "title": "Mutant huntingtin in cerebrospinal fluid fell",
+        "locator": "Main report, Figure 1C",
+        "outcome": "biomarker",
+        "direction": "supports",
+        "observation": "The trial reported larger decreases in mutant huntingtin in cerebrospinal fluid in the more frequent treatment group.",
+        "limitation": "A biomarker in this fluid does not establish clinical benefit or tell us what happened to normal huntingtin.",
+        "review": "reviewed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/38055260/",
+        "study_key": "NCT03761849",
+        "stage": "human"
+      }
+    },
+    {
+      "query_key": "38abcc435c35696b8b1a53dda2e78a6e68c21318e9466f6b4fb3256867e5ef34",
+      "record_id": "pubmed:38055260",
+      "metadata_sha256": "8387fa9e1b5a8b63f5e15e434a7921094565fa98d784bc961c8f54050c0f72c9",
+      "entry": {
+        "id": "hd1-progression-frequent",
+        "hypothesis_id": "hd1-clinical",
+        "title": "Worse composite clinical score in the more frequent group",
+        "locator": "Main report, Figure 1A–B and week-69 analysis paragraph",
+        "outcome": "progression",
+        "direction": "contradicts",
+        "observation": "The more frequent group did worse than placebo on the composite score. The separate measure of daily function did not differ significantly.",
+        "limitation": "Treatment stopped early. This analysis was not planned for that time point and is not the planned final analysis.",
+        "review": "reviewed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/38055260/",
+        "study_key": "NCT03761849",
+        "stage": "human"
+      }
+    },
+    {
+      "query_key": "38abcc435c35696b8b1a53dda2e78a6e68c21318e9466f6b4fb3256867e5ef34",
+      "record_id": "pubmed:38055260",
+      "metadata_sha256": "8387fa9e1b5a8b63f5e15e434a7921094565fa98d784bc961c8f54050c0f72c9",
+      "entry": {
+        "id": "hd1-progression-infrequent",
+        "hypothesis_id": "hd1-clinical",
+        "title": "No clinical benefit established in the less frequent group",
+        "locator": "Main report, Figure 1A–B and week-69 analysis paragraph",
+        "outcome": "progression",
+        "direction": "inconclusive",
+        "observation": "Neither clinical score differed significantly from placebo in the less frequent group.",
+        "limitation": "This does not establish that the groups had equivalent outcomes or that other ways of lowering huntingtin would have the same effect.",
+        "review": "reviewed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/38055260/",
+        "study_key": "NCT03761849",
+        "stage": "human"
+      }
+    },
+    {
+      "query_key": "38abcc435c35696b8b1a53dda2e78a6e68c21318e9466f6b4fb3256867e5ef34",
+      "record_id": "pubmed:38055260",
+      "metadata_sha256": "8387fa9e1b5a8b63f5e15e434a7921094565fa98d784bc961c8f54050c0f72c9",
+      "entry": {
+        "id": "hd1-safety",
+        "hypothesis_id": "hd1-safety",
+        "title": "More participants had serious adverse events in the more frequent group",
+        "locator": "Supplementary Appendix Table S7, serious adverse events; main report, final paragraph",
+        "outcome": "safety",
+        "direction": "supports",
+        "observation": "Serious adverse events occurred in 48 of 260 participants in the more frequent group, 25 of 261 in the less frequent group, and 34 of 260 with placebo.",
+        "limitation": "These are descriptive counts, not proof of causation. The report could not separate effects of the drug itself from effects of lowering total huntingtin.",
+        "review": "reviewed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/38055260/",
+        "study_key": "NCT03761849",
+        "stage": "human"
+      }
+    }
+  ]
+}
