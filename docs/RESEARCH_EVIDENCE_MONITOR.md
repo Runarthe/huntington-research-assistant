@@ -19,6 +19,20 @@ Choose two or three narrowly stated questions from the published literature. Ill
 
 Illustrative digest (synthetic, not a claim about a real treatment): “A new paper reports a change in a laboratory measurement. The study did not measure whether participants functioned better in daily life. No change to the current assessment of patient benefit.”
 
+## Cross-disease evidence and molecular plausibility
+
+Search for the **mechanism**, not only the disease name. Start from a source-backed watchlist, then find relevant work in chemistry, biophysics, basic biology and other disease areas. Examples of searchable concepts include protein quality control, cellular energy use and inflammatory signalling. These are examples for navigation, not endorsements of treatment targets. Extend beyond papers and trial registries with curated sources for protein functions, known interactions and measured compound activity. Record the original source, version and date; shared database records must not count as independent studies.
+
+Every proposed transfer from another condition should answer: What is shared? In which cells, tissue or disease stage? What differs? Which part has been shown in Huntington-specific evidence, and which part is an inference? Look for opposing evidence and unknowns before promoting the hypothesis. A shared pathway name alone is not evidence of a shared disease mechanism.
+
+Keep these evidence layers separate:
+
+- **Estimated physical interaction:** Where documented models and suitable reference data exist, report a preliminary estimate for a defined molecule or interaction. Include inputs, assumptions, uncertainty, model limitations, known controls and comparisons with existing measurements. Do not infer that a binding estimate is target engagement in a living system.
+- **Measured interaction and biological effect:** Keep observed binding, effects in cells, and findings in animal models distinct. Record what was measured and whether the pathway or mechanism was tested rather than merely mentioned.
+- **Human evidence:** Preserve population, outcome, comparator, uncertainty and possible harms. Symptom relief, changes in biomarkers and slowing disease progression are separate hypotheses. A model score, an effect in cells or a biomarker response does not by itself establish a meaningful benefit to people. See the [FDA introduction to biomarkers and surrogate endpoints](https://www.fda.gov/about-fda/innovation-fda/fda-facts-biomarkers-and-surrogate-endpoints).
+
+The output is a reviewable evidence chain, not an automatic clinical verdict: **claim from another field → why it might transfer → supporting and contrary Huntington-specific sources → what to verify next**. Keep unreviewed estimates out of the public overview. Begin with retrospective checks against published findings and known negative examples before adding optional simulation. No automated ranking or suggestions for use in patients.
+
 ## Validation before scheduling
 
 Use a small fixed set with a duplicate, a protocol, a null or inconclusive result, a correction, and a provider outage. A reviewer should be able to open the source behind every material statement. Re-running the same inputs should add no new alerts; repeated papers from the same participants must not inflate the evidence; an outage must never masquerade as ‘nothing new’. Start with a dry run and a private review queue, then decide the cadence and publish only reviewed explanations.
